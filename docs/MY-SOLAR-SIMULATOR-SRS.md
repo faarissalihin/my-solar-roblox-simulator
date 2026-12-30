@@ -214,9 +214,9 @@ Priority: Must = required for release scope where the feature is approved; Shoul
 
 ### 8.1 Configure physical/visual configuration and generate a farm
 
-1. User opens the simulator and sees the Configuration screen showing only approved physical/visual fields; until field definitions are approved, clearly labelled TBD placeholders are shown. The 22 calculator-owned financial parameters are not displayed or editable in Roblox.
-2. User edits only approved physical/visual configuration values; field definitions/metadata remain read-only and no financial-model parameter/assumption is present.
-3. Client gives immediate physical/visual validation feedback; the server validates submitted physical/visual configuration authoritatively once field definitions/rules are approved.
+1. Physical/visual configuration editing and validation are unavailable until all six physical/visual field definitions receive explicit Project Owner approval. The 22 calculator-owned financial parameters are not displayed or editable in Roblox. A placeholder-only UI may be retained only with separate Project Owner approval; placeholder-only UI does not constitute completed physical/visual configuration functionality.
+2. Once field definitions are approved, the Configuration screen shows only approved physical/visual fields. User edits only approved physical/visual configuration values; field definitions/metadata remain read-only and no financial-model parameter/assumption is present.
+3. Once field definitions/rules are approved, client gives immediate physical/visual validation feedback; the server validates submitted physical/visual configuration authoritatively.
 4. On valid physical/visual configuration, a deterministic grouped 3D farm may be generated in future Phase 3 (server/client side as evaluated there); user explores with camera controls. Phase 2 does not implement generation.
 5. Where physical field definitions are owner-approved and `panel_count`/`panel_rating_wp` are available, the optional Roblox derived visual value `derived_visual_capacity_mwp` may be shown as a clearly labelled derived visual estimate only; any future mapping of `derived_visual_capacity_mwp` to calculator `capacity_mwp` is optional and requires separate Owner approval; if offered as an approved prefill candidate for calculator `capacity_mwp`, the calculator flags any discrepancy/warning and never silently overwrites `capacity_mwp` or financial assumptions.
 
