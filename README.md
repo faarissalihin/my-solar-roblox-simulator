@@ -30,11 +30,9 @@ The Python calculation engine remains the authoritative source for financial cal
 
 ## Development Status
 
-Early development and prototyping.
+**M0 — Project Documentation and Specification Baseline: ACCEPTED (30 December 2026).** The five project documents (`AGENTS.md`, `PROJECT-ROADMAP.md`, `docs/MY-SOLAR-SIMULATOR-SRS.md`, `docs/MY-SOLAR-SIMULATOR-ARCHITECTURE.md`, `docs/ROBLOX-DEVELOPMENT-GUIDELINES.md`) are accepted as the project specification baseline. See [`docs/phase-00-owner-acceptance.md`](docs/phase-00-owner-acceptance.md).
 
-The project is currently focused on requirements, architecture, user interface design and 3D visualization.
-
-Integration with the original Solar Investment Calculator is planned for a future development phase.
+**Phase 1 — Rojo Workflow and Roblox UI Shell: AUTHORISED — ready to proceed (not started).** See the Phase 1 entry plan in [`docs/phase-01-entry-plan.md`](docs/phase-01-entry-plan.md). No application code, `default.project.json`, `src/` tree or Roblox place has been created, and Roblox Studio/Rojo synchronisation/Luau runtime have not been verified yet. Visual configuration field definitions remain TBD, and integration with the original Solar Investment Calculator remains optional future work.
 
 ## Related Project
 
