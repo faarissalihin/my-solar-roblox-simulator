@@ -8,31 +8,33 @@ The Roblox Solar Investment Simulator aims to provide an interactive 3D environm
 
 The project extends the experience of the existing Solar Investment Calculator by introducing a visual configuration interface and 3D solar farm representation.
 
-Users will be able to configure solar farm parameters, generate solar panel layouts, explore project scenarios and visualize the project over its investment horizon.
+Users will be able to configure the physical/visual layout of a solar farm, generate solar panel layouts, explore physical configuration scenarios and visualize the project over its investment horizon. Roblox manages **only physical/visual configuration**; it does not expose, edit, calculate or manage the calculator's 22 financial-model parameters.
 
 ## Relationship with the Solar Investment Calculator
 
 This repository is a supporting project for the original Solar Investment Calculator.
 
-- **Solar Investment Calculator:** Responsible for financial modelling, investment calculations, sensitivity analysis and reporting.
-- **Roblox Solar Investment Simulator:** Responsible for 3D visualization, project configuration and interactive simulation experiences.
+- **Solar Investment Calculator:** Exclusive owner of all 22 financial-model parameters and the authoritative Python calculation engine; responsible for financial modelling, investment calculations, sensitivity analysis and reporting.
+- **Roblox Solar Investment Simulator:** Responsible for physical/visual configuration (six proposed fields — `panel_count`, `panel_rating_wp`, `land_area_ha`, `array_spacing_m`, `panel_orientation`, `farm_layout` — definitions TBD), 3D visualization and interactive simulation experiences.
 
-The Python calculation engine remains the authoritative source for financial calculations. Roblox is not intended to maintain a separate financial calculation engine.
+The two applications remain independent. Roblox may optionally send approved physical/visual configuration data to the calculator as prefill candidates; the calculator validates received data, presents mapped values for review, handles missing financial inputs via its existing defaults or user entry, and requires explicit user confirmation before calculation. Receiving data never automatically executes calculation. The Python calculation engine remains the authoritative source for all financial calculations; Roblox is not intended to maintain a separate financial calculation engine or manage financial-model parameters.
 
 ## Project Objectives
 
-- Develop an interactive Roblox-based solar farm simulator.
-- Provide a visual interface for solar project configuration.
+- Develop an interactive Roblox-based solar farm physical/visual simulator.
+- Provide a visual interface for solar project physical/visual configuration.
 - Generate procedural 3D solar farm layouts.
 - Support solar investment scenario visualization.
-- Explore future integration with the Python-based Solar Investment Calculator.
+- Explore future optional integration with the Python-based Solar Investment Calculator (user-initiated physical prefill candidates only; API/transport/calculator-side implementation requires separate authorisation).
 - Provide a visual and interactive way to understand solar investment projects.
 
 ## Development Status
 
 **M0 — Project Documentation and Specification Baseline: ACCEPTED (30 December 2026).** The five project documents (`AGENTS.md`, `PROJECT-ROADMAP.md`, `docs/MY-SOLAR-SIMULATOR-SRS.md`, `docs/MY-SOLAR-SIMULATOR-ARCHITECTURE.md`, `docs/ROBLOX-DEVELOPMENT-GUIDELINES.md`) are accepted as the project specification baseline. See [`docs/phase-00-owner-acceptance.md`](docs/phase-00-owner-acceptance.md).
 
-**Phase 1 — Rojo Workflow and Roblox UI Shell: ACCEPTED WITH EXPLICIT DEFERRED ITEMS (30 December 2026).** The Phase 1 acceptance record is at [`docs/phase-01-owner-acceptance.md`](docs/phase-01-owner-acceptance.md), the entry plan at [`docs/phase-01-entry-plan.md`](docs/phase-01-entry-plan.md), and verification details at [`docs/phase-01-verification-record.md`](docs/phase-01-verification-record.md). The Rojo project mapping (`default.project.json`) and Luau UI shell foundation (`src/`) pass static `rojo build`; the owner observed Rojo 7.8.1 connection, initial sync, Explorer hierarchy, Play Test, main UI, four-screen navigation, Generate placeholder message and server bootstrap output with no additional runtime errors during tested interactions. Explicitly deferred items remain **NOT VERIFIED/deferred**: runtime cross-application independence confirmation (including web calculator without Roblox), full visual label/state readback, performance benchmarks, multi-device/accessibility/touch/gamepad checks, exact Studio version/device metadata, and optional Luau analyzer. Empty/loading/integration-unavailable states and remote client/server interactions are not applicable to current Phase 1 implementation and are not completed tests. Visual configuration field definitions remain TBD, integration with the original Solar Investment Calculator remains optional future work, and Phase 2 is not started/authorised.
+**Phase 1 — Rojo Workflow and Roblox UI Shell: ACCEPTED WITH EXPLICIT DEFERRED ITEMS (30 December 2026).** The Phase 1 acceptance record is at [`docs/phase-01-owner-acceptance.md`](docs/phase-01-owner-acceptance.md), the entry plan at [`docs/phase-01-entry-plan.md`](docs/phase-01-entry-plan.md), and verification details at [`docs/phase-01-verification-record.md`](docs/phase-01-verification-record.md). The Rojo project mapping (`default.project.json`) and Luau UI shell foundation (`src/`) pass static `rojo build`; the owner observed Rojo 7.8.1 connection, initial sync, Explorer hierarchy, Play Test, main UI, four-screen navigation, Generate placeholder message and server bootstrap output with no additional runtime errors during tested interactions. Explicitly deferred items remain **NOT VERIFIED/deferred**: runtime cross-application independence confirmation (including web calculator without Roblox), full visual label/state readback, performance benchmarks, multi-device/accessibility/touch/gamepad checks, exact Studio version/device metadata, and optional Luau analyzer. Empty/loading/integration-unavailable states and remote client/server interactions are not applicable to current Phase 1 implementation and are not completed tests. Six physical/visual field definitions remain TBD, integration with the original Solar Investment Calculator remains optional future work, and Phase 2 is not started/authorised.
+
+**Scope amendment — 30 December 2026 (Project Owner decision):** The Roblox Simulator manages only physical/visual configuration; all 22 financial-model parameters belong exclusively to the standalone Web Solar Investment Calculator and must not be exposed, edited, calculated or managed in Roblox. Phase 2 scope was reclassified accordingly (financial-registry snapshot, financial-parameter editor and financial-parameter validation removed from Roblox). See [`docs/scope-impact-report-roblox-calculator-separation.md`](docs/scope-impact-report-roblox-calculator-separation.md). Historical M0/Phase 1 acceptance records remain unchanged.
 
 ### Local development (Phase 1)
 
@@ -48,7 +50,7 @@ The Python calculation engine remains the authoritative source for financial cal
 
 This project is a visual simulation and configuration tool under development. Its 3D representation does not constitute a detailed engineering, solar irradiation or physical energy simulation.
 
-Financial calculations, when integrated, will be performed by the designated Solar Investment Calculator engine.
+All financial calculations and outputs are performed exclusively by the designated Solar Investment Calculator engine, after explicit user confirmation in the web calculator. Roblox does not manage financial-model parameters or produce financial assessment results.
 
 ## License
 
