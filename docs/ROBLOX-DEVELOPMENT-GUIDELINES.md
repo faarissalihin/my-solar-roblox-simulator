@@ -1,6 +1,6 @@
 # Roblox Development Guidelines — My Solar Roblox Simulator
 
-> **Status: ACCEPTED — M0 baseline (30 December 2026).** Accepted as the project development-guideline baseline (`docs/phase-00-owner-acceptance.md`). Practical conventions for future implementation phases; M0 acceptance is not runtime, Studio or performance validation. Phase 1 is IN PROGRESS — foundation prepared; Roblox Studio verification BLOCKED / NOT VERIFIED (not completed or accepted); phases 2–8 remain Proposed. Where platform-specific behaviour is uncertain, verify against current official documentation: Roblox <https://create.roblox.com/docs> and Rojo <https://rojo.space/docs/>. Do not invent API behaviour from memory.
+> **Status: ACCEPTED — M0 baseline (30 December 2026); Phase 1 ACCEPTED WITH EXPLICIT DEFERRED ITEMS (30 December 2026).** Accepted as the project development-guideline baseline (`docs/phase-00-owner-acceptance.md`). Practical conventions for future implementation phases; M0/Phase 1 acceptance is not evidence that deferred tests or performance validation have passed. Deferred/NOT VERIFIED items remain listed in `docs/phase-01-verification-record.md` and `docs/phase-01-owner-acceptance.md`; phases 2–8 remain Proposed. Where platform-specific behaviour is uncertain, verify against current official documentation: Roblox <https://create.roblox.com/docs> and Rojo <https://rojo.space/docs/>. Do not invent API behaviour from memory.
 
 ## 1. Ground rules
 
@@ -54,7 +54,7 @@ src/
 - `client/`: bootstrap, app state, screen/component modules, camera controller.
 - `tools/`: only for approved tooling such as the registry snapshot generator (future; does not exist yet).
 - Keep generated files clearly marked in a header comment (e.g. "GENERATED from my-solar-invt-cal data/defaults.toml schema 0.2; do not edit by hand"). Do not mix generated and hand-written code in one file.
-- `default.project.json` and `src/` were created in the Phase 1 foundation from the architecture proposal; static `rojo build` validation succeeded, while Roblox Studio sync/runtime verification remains BLOCKED / NOT VERIFIED. Future structure changes require authorised phase scope and documentation updates.
+- `default.project.json` and `src/` were created in the Phase 1 foundation from the architecture proposal; static `rojo build` validation succeeded and owner-observed Studio verification is recorded in `docs/phase-01-verification-record.md`; Phase 1 is accepted with explicit deferred items (`docs/phase-01-owner-acceptance.md`), and deferred checks (runtime cross-application independence, visual label/state readback, performance, multi-device/accessibility/input, Studio metadata, optional Luau analyzer) remain NOT VERIFIED/deferred. Future structure changes require authorised phase scope and documentation updates.
 
 ## 4. Naming conventions
 
@@ -106,7 +106,7 @@ Verify Rojo's handling of folder init files and `.server.luau`/`.client.luau` su
 
 ## 8. Rojo synchronisation practices
 
-- Current state: Phase 1 foundation files exist (`default.project.json`, `src/`); static `rojo build` succeeded. Roblox Studio sync/play-test/runtime verification remains BLOCKED / NOT VERIFIED; document actual commands/observations when performed.
+- Current state: Phase 1 foundation files exist (`default.project.json`, `src/`); static `rojo build` succeeded, owner-observed Studio runtime verification is recorded for 30 December 2026 (`docs/phase-01-verification-record.md`), and Phase 1 is accepted with explicit deferred items (`docs/phase-01-owner-acceptance.md`). Deferred checks (runtime cross-application independence, visual label/state readback, performance, multi-device/accessibility/input, Studio metadata, optional Luau analyzer) remain NOT VERIFIED/deferred; document actual commands/observations when performed.
 - Verify Rojo version with `rojo --version` (7.8.1 was detected during preparation). Installing the Rojo Studio plugin or changing Rojo configuration requires owner approval.
 - While Rojo is connected/syncing, the filesystem is the source of truth for mapped paths: edit files on disk, not the mapped instances in Studio. Manual Studio edits to mapped instances can be overwritten on re-sync.
 - Unmapped Studio instances (if any are allowed later) must be documented and kept separate from mapped trees; do not commit place binaries unless owner approves.
@@ -147,7 +147,7 @@ Also run any automated tests/self-checks added for shared logic and record comma
 ## 11. Documentation and change reporting
 
 - Update relevant docs in the same change: SRS for requirement changes, architecture for design decisions, roadmap for phase status (only owner-approved status changes), guidelines for conventions.
-- Keep status honest: record explicit owner acceptance (for example `docs/phase-00-owner-acceptance.md`) before marking a document or milestone accepted; M0 baseline is ACCEPTED (30 December 2026), Phase 1 is IN PROGRESS — foundation prepared; Studio verification BLOCKED / NOT VERIFIED (not completed or accepted), and later phases remain Proposed until explicitly approved; do not mark anything completed/accepted without owner sign-off.
+- Keep status honest: record explicit owner acceptance (for example `docs/phase-00-owner-acceptance.md`, `docs/phase-01-owner-acceptance.md`) before marking a document or milestone accepted; M0 baseline is ACCEPTED and Phase 1 is ACCEPTED WITH EXPLICIT DEFERRED ITEMS (30 December 2026), with deferred/NOT VERIFIED items preserved as not completed tests; later phases remain Proposed until explicitly approved; do not mark anything completed/accepted without owner sign-off.
 - Reference requirement IDs (`FR-###`, `NFR-###`) in code comments/PR notes/tests where useful.
 - Report in every change summary: what changed, files affected, assumptions made, what was actually tested (command/output/environment), what was NOT tested or verified, and any risks/limitations.
 - When uncertain about Roblox/Rojo API behaviour, point to current official docs and flag for verification rather than guessing or writing speculative code.

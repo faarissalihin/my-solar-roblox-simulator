@@ -1,6 +1,6 @@
 # Phase 1 Entry Plan — Rojo Workflow and Roblox UI Shell
 
-> **Status: IN PROGRESS — Phase 1 foundation and Luau UI shell prepared; Roblox Studio verification BLOCKED / NOT VERIFIED (not completed or accepted).** See `docs/phase-01-verification-record.md` for static checks performed and blocked Studio checks. The roadmap Phase 1 definition (`PROJECT-ROADMAP.md`) and the five M0-accepted documents remain the governing specification; see `docs/phase-00-owner-acceptance.md`. **Owner-approved UI construction decision:** Luau code-built UI is the primary UI approach; Hybrid UI is an optional future approach, not required for Phase 1 (see "UI construction decision" below).
+> **Status: ACCEPTED WITH EXPLICIT DEFERRED ITEMS — formal Project Owner acceptance recorded 30 December 2026 (`docs/phase-01-owner-acceptance.md`).** Phase 1 foundation and Luau UI shell are accepted; deferred/NOT VERIFIED items remain listed in `docs/phase-01-verification-record.md` and the acceptance record and are not completed tests. See `docs/phase-01-verification-record.md` for owner-observed Studio results, agent static checks and remaining NOT VERIFIED items. The roadmap Phase 1 definition (`PROJECT-ROADMAP.md`) and the five M0-accepted documents remain the governing specification; see `docs/phase-00-owner-acceptance.md`. **Owner-approved UI construction decision:** Luau code-built UI is the primary UI approach; Hybrid UI is an optional future approach, not required for Phase 1 (see "UI construction decision" below).
 
 ## Objective and scope
 
@@ -14,7 +14,7 @@
 - **Hybrid UI** (creating or customising selected UI components in Roblox Studio) is permitted only as a future optional approach if specific visual design requirements justify it. It is **not required** for the current Phase 1 implementation; no `StarterGui` mapping or Studio-mapped UI component is required in Phase 1.
 - Actual visual, runtime, sync and placeholder verification still requires **Roblox Studio**; Luau code-built UI does not remove the Studio verification dependency or imply that Studio/runtime has been tested.
 
-**In scope (Phase 1 tasks; foundation prepared, Roblox Studio verification pending):**
+**In scope (Phase 1 tasks; foundation prepared, owner-observed Studio runtime verification recorded 30 December 2026, remaining checks NOT VERIFIED):**
 - Create the accepted proposed `default.project.json` mappings and `src/` folders (`src/shared`, `src/server`, `src/client`), with minimal client/server entry scripts and placeholder ModuleScripts.
 - Build a **Luau code-built UI shell** with modular screen/component modules and navigation between Configuration, Visualisation, Results and Scenarios screens, with presentation/interaction logic separated appropriately and a consistent minimal style.
 - Keep UI modules separate from solar configuration logic and solar farm generation logic (neither is implemented in Phase 1).
@@ -34,7 +34,7 @@
 - Accepted architecture proposal for `default.project.json` mappings and directory layout (`docs/MY-SOLAR-SIMULATOR-ARCHITECTURE.md` section 5).
 - **Owner-approved UI construction decision (recorded above):** primary UI is **Luau code-built UI** managed via the Rojo project structure; **Hybrid UI is optional future work only**, not a Phase 1 requirement. No further UI-approach approval is pending; any workspace/place setup preferences remain minor setup details.
 - Local Rojo `7.8.1` binary detected (`rojo --version` run during preparation; only version presence verified).
-- **Owner-environment Roblox Studio** with the Rojo Studio plugin/workflow available for sync, play-test and UI verification. Roblox Studio is not installed/verified in the current Linux environment; this is the main Phase 1 blocker for verification.
+- **Owner-environment Roblox Studio** with the Rojo Studio plugin/workflow available for sync, play-test and UI verification. Owner-observed Studio runtime verification was recorded on 30 December 2026 (`docs/phase-01-verification-record.md`); the agent Linux environment still lacks Studio, and remaining non-Studio/unperformed checks listed in the verification record are NOT VERIFIED.
 
 ## Tasks in order
 
@@ -48,7 +48,7 @@
 6. **Prepare Phase 1 documentation/verification template** — update local setup/Studio test notes as needed and prepare a verification record template for Studio results; do not record test results until actually performed.
 7. **Static file sanity checks** — inspect generated files/JSON structure and check no unintended code/dependencies/scope was added; any automated tooling requires owner approval (no Luau test framework is currently selected/installed).
 
-### B. Tasks requiring Roblox Studio / owner environment (blocked until available)
+### B. Tasks requiring Roblox Studio / owner environment (owner-observed verification recorded 30 December 2026; deferred items remain NOT VERIFIED)
 
 1. **Rojo/Studio sync verification** — open Roblox Studio in the owner environment, verify Rojo plugin/workflow and `rojo serve` (or owner-approved equivalent) sync `ReplicatedStorage.Shared`, `ServerScriptService.Server` and `StarterPlayerScripts.Client`; verify `default.project.json` mappings and current Studio compatibility for Rojo config/Luau features (NFR-008).
 2. **Studio play test** — run Solo/client-server play test, confirm no runtime errors/warnings on placeholder screens.
@@ -79,4 +79,4 @@
 - **Outstanding TBD decisions (unchanged):** visual field definitions, prefill mappings, Phase 3 generation side, optional integration transport/API design/auth/hosting, and target devices/performance approvals remain TBD for their relevant later phases; none is resolved or required for Phase 1.
 - **Not prerequisites:** web calculator availability, API/backend, multiplayer, persistence, analytics, Excel/handoff transport or performance benchmark targets; Hybrid UI is not required for Phase 1.
 
-Implementation status: Phase 1 foundation files and static checks are prepared (`docs/phase-01-verification-record.md`); Studio-dependent verification tasks remain BLOCKED / NOT VERIFIED, so Phase 1 is not completed or accepted. This document remains the planning baseline.
+Implementation status: Phase 1 is **ACCEPTED WITH EXPLICIT DEFERRED ITEMS** by the Project Owner on 30 December 2026 (`docs/phase-01-owner-acceptance.md`). Foundation files, static checks, owner-observed Studio runtime verification and the acceptance criteria classification review are recorded in `docs/phase-01-verification-record.md`; deferred items (explicit cross-application independence runtime confirmation, full visual label/state readback, performance benchmarks, multi-device/accessibility/touch/gamepad checks, exact Studio/device metadata, optional Luau analyzer) remain NOT VERIFIED/deferred and are not completed tests. This document remains the planning baseline.

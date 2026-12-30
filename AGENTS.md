@@ -1,6 +1,6 @@
 # AGENTS.md — My Solar Roblox Simulator
 
-> **Status: ACCEPTED — M0 documentation baseline (30 December 2026).** Accepted by the Project Owner as the project instruction baseline (`docs/phase-00-owner-acceptance.md`). M0 acceptance is not evidence of runtime, Studio or performance validation. Phase 1 is IN PROGRESS — foundation prepared; Roblox Studio verification BLOCKED / NOT VERIFIED (not completed or accepted); later phases remain Proposed. See `PROJECT-ROADMAP.md` for phase status.
+> **Status: ACCEPTED — M0 documentation baseline (30 December 2026); Phase 1 ACCEPTED WITH EXPLICIT DEFERRED ITEMS (30 December 2026).** Accepted by the Project Owner as the project instruction baseline (`docs/phase-00-owner-acceptance.md`). M0 acceptance is not evidence of runtime, Studio or performance validation. Phase 1 is **ACCEPTED WITH EXPLICIT DEFERRED ITEMS** (`docs/phase-01-owner-acceptance.md`); deferred/NOT VERIFIED items remain as listed in `docs/phase-01-verification-record.md`; later phases remain Proposed. See `PROJECT-ROADMAP.md` for phase status.
 
 ## Project purpose
 
@@ -51,7 +51,7 @@ Roblox Studio, Luau CLI tools, Selene, StyLua and automated Luau test runners ar
 ## Current authorisation
 
 - M0 documentation baseline is **ACCEPTED** (30 December 2026; `docs/phase-00-owner-acceptance.md`).
-- Phase 1 (Rojo Workflow and Roblox UI Shell) is **IN PROGRESS — foundation prepared; Roblox Studio verification BLOCKED / NOT VERIFIED (not completed or accepted)**; see `docs/phase-01-entry-plan.md` and `docs/phase-01-verification-record.md`. Implement only within the authorised Phase 1 scope and do not proceed to Phase 2 without separate owner authorisation.
+- Phase 1 (Rojo Workflow and Roblox UI Shell) is **ACCEPTED WITH EXPLICIT DEFERRED ITEMS** (Project Owner, 30 December 2026; `docs/phase-01-owner-acceptance.md`); deferred/NOT VERIFIED items remain listed in `docs/phase-01-verification-record.md` and are not completed tests. See `docs/phase-01-entry-plan.md` and `docs/phase-01-verification-record.md`. Do not proceed to Phase 2 without separate planning and Project Owner authorisation.
 - Phases 2–8 remain **Proposed** (not approved, started, completed or accepted) in `PROJECT-ROADMAP.md`.
 - Do not implement features beyond the authorised phase scope or the user's request. If a task seems to need extra features, stop and ask.
 - Do not commit or push unless the user asks. When asked, follow the repository's existing Git configuration.
@@ -79,7 +79,7 @@ Roblox Studio, Luau CLI tools, Selene, StyLua and automated Luau test runners ar
 
 ## Rojo workflow
 
-- No Rojo project file exists yet. The proposed `default.project.json` and `src/` layout are documented in the accepted architecture baseline (`docs/MY-SOLAR-SIMULATOR-ARCHITECTURE.md`); create them only within the authorised Phase 1 implementation scope when started (not yet created).
+- The Rojo project file (`default.project.json`) and `src/` layout exist from the Phase 1 foundation, following the accepted architecture baseline (`docs/MY-SOLAR-SIMULATOR-ARCHITECTURE.md`). Owner-observed Studio verification is recorded in `docs/phase-01-verification-record.md`; future structure changes require authorised phase scope and documentation updates.
 - Once approved, treat the filesystem as the source of truth while Rojo is syncing and avoid manual edits in Studio to mapped instances.
 - Do not start Roblox Studio or Rojo sync processes unless explicitly necessary and authorised. Do not install tools or plugins.
 

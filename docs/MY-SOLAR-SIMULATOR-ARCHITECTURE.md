@@ -1,6 +1,6 @@
 # My Solar Roblox Simulator — Preliminary Technical Architecture
 
-> **Status: ACCEPTED — M0 baseline (30 December 2026).** Accepted as the project architecture baseline (`docs/phase-00-owner-acceptance.md`). It remains the architecture specification; Phase 1 foundation files have been prepared from the proposals below, but Roblox Studio sync/runtime and later proposals remain unverified/not implemented. M0 acceptance is not runtime, Studio or performance validation. Phase 1 is IN PROGRESS — foundation prepared; Roblox Studio verification BLOCKED / NOT VERIFIED (not completed or accepted); phases 2–8 remain Proposed. See `docs/MY-SOLAR-SIMULATOR-SRS.md` for requirements and `PROJECT-ROADMAP.md` for phases.
+> **Status: ACCEPTED — M0 baseline (30 December 2026); Phase 1 ACCEPTED WITH EXPLICIT DEFERRED ITEMS (30 December 2026).** Accepted as the project architecture baseline (`docs/phase-00-owner-acceptance.md`). It remains the architecture specification; Phase 1 foundation files and owner-observed Studio runtime verification are recorded and accepted with explicit deferred items (`docs/phase-01-owner-acceptance.md`), while later proposals remain unverified/not implemented. M0/Phase 1 acceptance is not evidence that deferred tests or performance validation have passed. Deferred/NOT VERIFIED items remain in `docs/phase-01-verification-record.md`; phases 2–8 remain Proposed. See `docs/MY-SOLAR-SIMULATOR-SRS.md` for requirements and `PROJECT-ROADMAP.md` for phases.
 
 ## 1. Basis and confirmed vs proposed
 
@@ -98,7 +98,7 @@ works with no Roblox data. Neither requires the other to be active.
 
 ## 5. Proposed Luau project organisation and Rojo integration
 
-Phase 1 foundation files have been created from this proposal (`default.project.json` and `src/`); static `rojo build` succeeded, but Roblox Studio sync/runtime verification is BLOCKED / NOT VERIFIED. This section remains the architecture baseline.
+Phase 1 foundation files have been created from this proposal (`default.project.json` and `src/`); static `rojo build` succeeded, and owner-observed Studio runtime verification was recorded on 30 December 2026 (see `docs/phase-01-verification-record.md` and accepted with explicit deferred items in `docs/phase-01-owner-acceptance.md`); performance/multi-device/full calculator-independence checks remain NOT VERIFIED/deferred. This section remains the architecture baseline.
 
 ### Proposed directory layout
 
@@ -162,10 +162,10 @@ Mapping purpose:
 - `StarterPlayer.StarterPlayerScripts.Client` ← `src/client`: client bootstrap, UI and camera code.
 
 Notes and caveats:
-- Rojo requires the mapped paths to exist; Phase 1 foundation directories have been created and validated by static `rojo build` only. Roblox Studio sync/execution remains BLOCKED / NOT VERIFIED.
+- Rojo requires the mapped paths to exist; Phase 1 foundation directories have been created and validated by static `rojo build`, and owner-observed Studio sync/Play Test verification was recorded on 30 December 2026 and accepted with explicit deferred items (see `docs/phase-01-verification-record.md` and `docs/phase-01-owner-acceptance.md`); remaining checks remain NOT VERIFIED/deferred.
 - `StarterGui` is intentionally not mapped initially. **Owner-approved UI construction decision:** the primary UI approach is **Luau code-built UI** managed through Rojo, with modular maintainable components and presentation/interaction logic separated appropriately; UI stays separate from solar configuration and farm generation logic. Hybrid UI (Studio-created/customised components) is an optional future approach only if specific visual design requirements justify it and is not required for Phase 1. Actual visual/runtime verification still requires Roblox Studio.
 - No `Workspace` mapping is proposed; generated farm instances are created at runtime on the side selected in Phase 3 (server or client) and must not be committed as place binaries.
-- Rojo sync, plugin setup and `default.project.json` validity have NOT been tested in Roblox Studio in this environment.
+- Owner-observed Studio verification recorded 30 December 2026 (Rojo 7.8.1 connection, initial sync accepted, hierarchy and Play Test observed) and Phase 1 accepted with explicit deferred items (`docs/phase-01-owner-acceptance.md`); remaining performance/multi-device/full calculator-independence checks remain NOT VERIFIED/deferred. Agent environment did not test Roblox Studio.
 
 ## 6. UI architecture (proposed)
 
@@ -366,11 +366,11 @@ Rules:
 | Performance | Default and stress scenarios | Reproducible benchmark report distinguishing logical panel count, visual representation count, actual Roblox instance count and observed frame time on a named environment. Targets remain provisional until measured and owner-approved. |
 | Security | Secret scan, remote validation/rate-limit review, optional API/calculator-side auth review if implemented | Checklist/review before release. |
 
-Requirement traceability: tests/checks should reference SRS IDs (`FR-###`, `NFR-###`). No automated tests exist yet; Roblox Studio is not verified in this environment.
+Requirement traceability: tests/checks should reference SRS IDs (`FR-###`, `NFR-###`). No automated tests exist yet; Roblox Studio is not verified in the agent environment, while owner-observed Studio verification is recorded (`docs/phase-01-verification-record.md`) and Phase 1 is accepted with explicit deferred items (`docs/phase-01-owner-acceptance.md`).
 
 ## 14. Key risks and open questions
 
-- Roblox Studio not installed/verified here; Rojo 7.8.1 presence verified only via version command; Studio sync pending.
+- Roblox Studio not available in the agent environment; owner-observed Studio sync/runtime verification is recorded for 30 December 2026 and accepted with explicit deferred items (`docs/phase-01-owner-acceptance.md`); deferred/quality checks remain NOT VERIFIED.
 - Actual rendering limits and LOD behaviour for grouped representations are unmeasured; budgets must be established in Phase 3, and 30 FPS / 2-second targets remain provisional until benchmarked and owner-approved.
 - Server-side vs client-side generation is an open Phase 3 evaluation; neither is assumed final.
 - Roblox coordinate/extent limits for very large farms need verification during generation design.

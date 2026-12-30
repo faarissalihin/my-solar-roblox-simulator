@@ -1,6 +1,6 @@
 # My Solar Roblox Simulator — Development Roadmap
 
-> **Status: ACCEPTED — M0 baseline (30 December 2026).** M0: **ACCEPTED** (`docs/phase-00-owner-acceptance.md`). Phase 1: **IN PROGRESS — foundation prepared; Roblox Studio verification BLOCKED / NOT VERIFIED (not completed or accepted)** (`docs/phase-01-entry-plan.md`, `docs/phase-01-verification-record.md`). Phases 2–8: **Proposed** (not approved, started, completed or accepted). M0 acceptance is not evidence of runtime, Studio or performance validation. Each phase requires explicit owner approval before implementation begins.
+> **Status: ACCEPTED — M0 baseline (30 December 2026); Phase 1 ACCEPTED WITH EXPLICIT DEFERRED ITEMS (30 December 2026).** M0: **ACCEPTED** (`docs/phase-00-owner-acceptance.md`). Phase 1: **ACCEPTED WITH EXPLICIT DEFERRED ITEMS** (`docs/phase-01-owner-acceptance.md`), with deferred/NOT VERIFIED items preserved in `docs/phase-01-verification-record.md`. Phases 2–8: **Proposed** (not approved, started, completed or accepted). M0/Phase 1 acceptance is not evidence that deferred tests or performance validation have passed. Each phase requires explicit owner approval before implementation begins.
 
 Related documents: `AGENTS.md`, `docs/MY-SOLAR-SIMULATOR-SRS.md`, `docs/MY-SOLAR-SIMULATOR-ARCHITECTURE.md`, `docs/ROBLOX-DEVELOPMENT-GUIDELINES.md`.
 
@@ -30,7 +30,7 @@ Related documents: `AGENTS.md`, `docs/MY-SOLAR-SIMULATOR-SRS.md`, `docs/MY-SOLAR
 | M6 | Excel workbook exchange works through a trusted processor (optional, if approved) | End of Phase 7 |
 | M7 | v0.1.0 release approved and tagged | End of Phase 8 |
 
-**Milestone status (30 December 2026):** M0 is **ACCEPTED** (`docs/phase-00-owner-acceptance.md`); M1–M7 are not yet achieved.
+**Milestone status (30 December 2026):** M0 is **ACCEPTED** (`docs/phase-00-owner-acceptance.md`); Phase 1/M1 gate is **ACCEPTED WITH EXPLICIT DEFERRED ITEMS** (`docs/phase-01-owner-acceptance.md`); M2–M7 are not yet achieved.
 
 ---
 
@@ -65,7 +65,7 @@ Related documents: `AGENTS.md`, `docs/MY-SOLAR-SIMULATOR-SRS.md`, `docs/MY-SOLAR
 
 ## Phase 1 — Rojo Workflow and Roblox UI Shell
 
-**Status:** IN PROGRESS — Phase 1 foundation and Luau UI shell prepared; Roblox Studio verification BLOCKED / NOT VERIFIED (not completed or accepted). Phase 1 entry plan: `docs/phase-01-entry-plan.md`; static verification record: `docs/phase-01-verification-record.md`.
+**Status:** ACCEPTED WITH EXPLICIT DEFERRED ITEMS — formal Project Owner acceptance recorded 30 December 2026 (`docs/phase-01-owner-acceptance.md`). Phase 1 foundation/Luau UI shell and owner-observed Studio verification are accepted; deferred items remain NOT VERIFIED/deferred in `docs/phase-01-verification-record.md` and are not completed tests. Phase 1 entry plan: `docs/phase-01-entry-plan.md`; verification record: `docs/phase-01-verification-record.md`. Phase 2 requires separate planning and Project Owner authorisation.
 
 **Objective:** Establish a working local Rojo-to-Studio workflow and a navigable UI shell with clearly labelled placeholder states.
 
@@ -89,7 +89,7 @@ Related documents: `AGENTS.md`, `docs/MY-SOLAR-SIMULATOR-SRS.md`, `docs/MY-SOLAR
 - No financial calculations, no procedural farm generation and no per-panel instances.
 - Placeholder content is clearly labelled as not implemented/demo; explicit empty/loading/integration-unavailable/unimplemented states are present where applicable (FR-023).
 
-**Risks / considerations:** Roblox Studio is not installed/verified in this Linux environment; Studio-specific testing needs the owner's environment. Rojo mapping for UI built in Studio versus Luau-created UI must be decided.
+**Risks / considerations:** Agent Linux environment lacks Roblox Studio; owner-observed Studio verification was recorded 30 December 2026. Owner-approved UI approach is Luau code-built UI (Hybrid UI optional future only, not required for Phase 1). Explicitly deferred runtime/quality checks remain NOT VERIFIED as listed in the acceptance/verification records.
 
 ---
 
@@ -330,7 +330,7 @@ Related documents: `AGENTS.md`, `docs/MY-SOLAR-SIMULATOR-SRS.md`, `docs/MY-SOLAR
 | Phase | Title | Milestone | Status |
 |---|---|---|---|
 | 0 | Foundation and Specifications | M0 | ACCEPTED (30 December 2026) |
-| 1 | Rojo Workflow and Roblox UI Shell | M1 | IN PROGRESS — foundation prepared; Studio verification BLOCKED / NOT VERIFIED (not completed or accepted) |
+| 1 | Rojo Workflow and Roblox UI Shell | M1 | ACCEPTED WITH EXPLICIT DEFERRED ITEMS (30 December 2026); deferred/NOT VERIFIED items remain |
 | 2 | Parameter Management, Data Contract and Validation | M2 | Proposed |
 | 3 | 3D Solar Farm Configuration and Procedural Generation | M3 | Proposed |
 | 4 | Configuration Summary and Demo Placeholder Results | — | Proposed |
