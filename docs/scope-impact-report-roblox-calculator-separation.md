@@ -1,6 +1,8 @@
 # Scope Impact Report — Roblox Physical/Visual Configuration vs Calculator Financial Model
 
 > **Status: DRAFT (prepared 30 December 2026) — documentation amendment for Project Owner review.** This report records the Project Owner's 30 December 2026 scope decision and its impact on existing documentation and the proposed Phase 2. It does not mark any phase approved, started, completed or accepted. It does not amend historical M0 or Phase 1 acceptance records. This report is **documentation-only**; no Luau source, Roblox implementation, Rojo project config, calculator code, API/backend or dependency was changed.
+>
+> **Subsequent decision note (31 December 2026):** The Project Owner's Phase 2 entry decision record (`docs/phase-02-entry-decision-record.md`) amends the proposed field set to seven fields by replacing `panel_orientation` with independent `panel_azimuth_deg` and `panel_tilt_deg`. References below to six fields or `panel_orientation` are preserved as part of this dated 30 December 2026 report; detailed field specifications remain pending and Phase 2 remains Proposed — not authorised.
 
 ## 1. Executive summary
 

@@ -1,6 +1,6 @@
 # My Solar Roblox Simulator — Preliminary Technical Architecture
 
-> **Status: ACCEPTED — M0 baseline (30 December 2026); Phase 1 ACCEPTED WITH EXPLICIT DEFERRED ITEMS (30 December 2026).** Accepted as the project architecture baseline (`docs/phase-00-owner-acceptance.md`). It remains the architecture specification; Phase 1 foundation files and owner-observed Studio runtime verification are recorded and accepted with explicit deferred items (`docs/phase-01-owner-acceptance.md`), while later proposals remain unverified/not implemented. M0/Phase 1 acceptance is not evidence that deferred tests or performance validation have passed. Deferred/NOT VERIFIED items remain in `docs/phase-01-verification-record.md`; phases 2–8 remain Proposed.
+> **Status: ACCEPTED — M0 baseline (30 December 2026); Phase 1 ACCEPTED WITH EXPLICIT DEFERRED ITEMS (30 December 2026); Phase 2 entry decisions recorded 31 December 2026 (entry gate partially satisfied).** Accepted as the project architecture baseline (`docs/phase-00-owner-acceptance.md`). It remains the architecture specification; Phase 1 foundation files and owner-observed Studio runtime verification are recorded and accepted with explicit deferred items (`docs/phase-01-owner-acceptance.md`), while later proposals remain unverified/not implemented. M0/Phase 1 acceptance is not evidence that deferred tests or performance validation have passed. Deferred/NOT VERIFIED items remain in `docs/phase-01-verification-record.md`; phases 2–8 remain Proposed. **Phase 2 remains PROPOSED — NOT AUTHORISED:** the Project Owner's 31 December 2026 entry decisions (`docs/phase-02-entry-decision-record.md`) record high-level direction for seven physical/visual fields (`panel_orientation` replaced by independent `panel_azimuth_deg` and `panel_tilt_deg`); detailed specifications remain pending Owner approval and implementation requires separate explicit authorisation.
 >
 > **Scope amendment — Project Owner decision dated 30 December 2026:** Roblox Simulator manages **only physical/visual configuration** of the solar farm. All **22 financial-model parameters belong exclusively to the standalone Web Calculator**; Roblox MUST NOT expose, edit, calculate or manage them. Roblox may optionally send approved physical/visual configuration data as prefill candidates; the calculator validates received data, presents mapped values for user review, handles missing financial inputs via its existing defaults or user entry, and requires explicit user review/confirmation before calculation. Receiving Roblox data never automatically executes calculation; Python is sole financial authority; integration is optional/user-initiated; API/backend/transport/calculator-side implementation is future integration work requiring separate authorisation. See `docs/scope-impact-report-roblox-calculator-separation.md`.
 
@@ -23,7 +23,7 @@
 ### Proposed, requiring evaluation and approval
 
 - `src/` layout and `default.project.json` mappings in section 5 (existing Phase 1 baseline; Phase 2 physical/visual additions require authorization).
-- Physical/visual configuration contract/model for the six TBD fields (`panel_count`, `panel_rating_wp`, `land_area_ha`, `array_spacing_m`, `panel_orientation`, `farm_layout`), with field definitions requiring explicit owner-decision gate; **no financial registry snapshot/generator in Roblox**.
+- Physical/visual configuration contract/model for the seven fields (`panel_count`, `panel_rating_wp`, `land_area_ha`, `array_spacing_m`, `panel_azimuth_deg`, `panel_tilt_deg`, `farm_layout`), with high-level definition direction recorded 31 December 2026 (`docs/phase-02-entry-decision-record.md`), detailed specifications pending and requiring explicit owner-decision gate; **no financial registry snapshot/generator in Roblox**.
 - Specific physical/visual validation module boundaries, remote interfaces and naming (no financial-parameter validation in Roblox).
 - Whether visual farm generation runs on the server or client, evaluated in Phase 3 (section 8.2). The server remains authoritative for accepted physical/visual configuration either way.
 - Grouped visual representation technique, chunking and LOD implementation details.
@@ -176,7 +176,7 @@ Notes and caveats:
 
 - Simple screen-based shell: Configuration, Visualisation, Results, Scenarios.
 - Each screen is a module/component; a small app state module tracks active screen, draft values, validation errors, loading/generation state and scenario list.
-- Configuration UI renders **only approved physical/visual field metadata/values** (`panel_count`, `panel_rating_wp`, `land_area_ha`, `array_spacing_m`, `panel_orientation`, `farm_layout`); all six definitions/types/units/ranges/defaults/permitted values remain TBD until owner approval. Until all six physical/visual field definitions receive explicit Project Owner approval, physical/visual configuration editing and validation are unavailable. A placeholder-only UI may be retained only with separate Project Owner approval; such a UI does not constitute completed physical/visual configuration functionality. **No financial-model parameters/registry metadata/editor UI is displayed in Roblox.** Input constraints are presentation hints; shared physical/visual validation is authoritative.
+- Configuration UI renders **only approved physical/visual field metadata/values** (`panel_count`, `panel_rating_wp`, `land_area_ha`, `array_spacing_m`, `panel_azimuth_deg`, `panel_tilt_deg`, `farm_layout`); high-level definition direction is recorded 31 December 2026, while detailed types/ranges/defaults/precision/conventions/permitted values remain pending Owner approval. Until the completed seven-field specification receives explicit Project Owner approval, physical/visual configuration editing and validation are unavailable. Placeholder-only UI is excluded from Phase 2 by default; any separately approved placeholder-only UI does not constitute completed physical/visual configuration functionality. **No financial-model parameters/registry metadata/editor UI is displayed in Roblox.** Input constraints are presentation hints; shared physical/visual validation is authoritative.
 - Every mock/demo component in Roblox always renders the exact label `DEMO DATA — NOT FINANCIAL OUTPUT` with `demo` status. Roblox never marks results as calculated, always labels simple physical/visual values (e.g. optional future `derived_visual_capacity_mwp`) as visual/derived, and never displays financial assessment results. Real financial results are calculated and displayed only in the web calculator after user confirmation.
 - If optional future handoff is approved, any "continue to financial assessment" action must be clearly user-initiated; no automatic send; when unavailable/unimplemented it is disabled or clearly labelled. Do not use mock/visual values as financial assumptions; only approved physical/visual prefill candidates may be sent; calculator owns financial parameters/defaults/review/confirmation.
 - States: empty, loading, invalid, generated, error/unavailable must be explicit; no silent fallbacks.
@@ -189,10 +189,10 @@ Notes and caveats:
 ### 7.1 Physical/visual configuration contract (Phase 2 focus)
 
 ```
-Physical/visual fields (simulator-owned; definitions TBD owner gate)
+Physical/visual fields (simulator-owned; high-level direction recorded, detailed specs pending)
   panel_count, panel_rating_wp, land_area_ha, array_spacing_m,
-  panel_orientation, farm_layout
-        │ owner-approved definitions (types/units/ranges/defaults/permitted values)
+  panel_azimuth_deg, panel_tilt_deg, farm_layout
+        │ owner-approved definitions (types/units/ranges/defaults/precision/conventions/permitted values)
         ▼
 Shared/PhysicalConfig.luau (proposed contract/types/internal technical placeholders only)
 Shared/Validation.luau (proposed physical/visual validation only)
@@ -201,10 +201,10 @@ Shared/Validation.luau (proposed physical/visual validation only)
         └── server: authoritative physical/visual configuration state
 ```
 
-- **Default Phase 2 entry gate:** Roblox manages only six physical/visual fields; exact definitions/types/units/ranges/defaults/permitted values remain TBD and require explicit Owner approval before physical validation, optional derived visual capacity or actual configuration editing can be implemented and accepted. If a placeholder-only stage is retained as an option, it requires separate Owner approval and does not constitute completed physical configuration functionality. Do not invent definitions.
-- **Technical placeholders are not UI approval:** internal code/contract placeholders in `Shared/PhysicalConfig.luau` (types, structure or placeholder rules) are for design/data-model scaffolding only and do not mean a TBD placeholder UI is displayed automatically; any placeholder-only UI requires separate Owner approval as above.
+- **Phase 2 entry gate (partially satisfied):** Roblox manages only the seven physical/visual fields; the 31 December 2026 entry decisions approve in principle the field set and replace `panel_orientation` with independent `panel_azimuth_deg` and `panel_tilt_deg` fields, while exact ranges/defaults/precision/spacing/angle conventions and permitted layout options remain pending Owner approval before physical validation, optional derived visual capacity or actual configuration editing can be implemented and accepted. Placeholder-only UI is excluded from Phase 2 by default; any separate approval does not constitute completed physical configuration functionality. Do not invent definitions.
+- **Technical placeholders are not UI approval:** internal code/contract placeholders in `Shared/PhysicalConfig.luau` (types, structure or placeholder rules) are for design/data-model scaffolding only and do not mean a TBD placeholder UI is displayed automatically; placeholder-only UI is excluded from Phase 2 by default and any exception requires separate Owner approval as above.
 - `Shared/PhysicalConfig.luau`/contract is versioned and simulator-only; no financial-model parameters, ranges, defaults or cross-field financial rules copied into Roblox. `Shared/Validation.luau` validates only owner-approved physical/visual values; server authoritative for accepted physical/visual configuration; `ConfigService` handles physical/visual state only.
-- Optional derived visual value (conditional on approved definitions): `derived_visual_capacity_mwp = panel_count × panel_rating_wp / 1,000,000` may optionally be calculated/displayed only after `panel_count`/`panel_rating_wp` definitions approved, clearly labelled as a derived visual estimate—not a financial assessment result and distinct from calculator-owned `capacity_mwp`. It is optional unless the Project Owner explicitly approves it as mandatory. Any future mapping of `derived_visual_capacity_mwp` to calculator `capacity_mwp` is optional and requires separate Owner approval; if offered as an approved prefill candidate/compared by calculator, discrepancy/validation warning when values differ; never silently overwrite calculator `capacity_mwp`/financial assumptions.
+- Optional derived visual value (conditional on approved definitions): `derived_visual_capacity_mwp = panel_count × panel_rating_wp / 1,000,000` may optionally be calculated/displayed only after `panel_count`/`panel_rating_wp` definitions approved, clearly labelled as a derived visual estimate—not a financial assessment result and distinct from calculator-owned `capacity_mwp`. It is optional unless the Project Owner explicitly approves it as mandatory. Mapping `derived_visual_capacity_mwp` to calculator `capacity_mwp` is excluded from Phase 2 and requires separate Owner approval; if ever approved and offered as a prefill candidate/compared by calculator, discrepancy/validation warning when values differ; never silently overwrite calculator `capacity_mwp`/financial assumptions.
 
 ### 7.2 Future handoff contract design (design only; no API/transport/backend/auth/calculator implementation)
 
@@ -212,8 +212,8 @@ The future optional handoff data contract design MUST distinguish:
 
 | Data category | Origin/ownership | Handoff design rule |
 |---|---|---|
-| Roblox-originated physical/visual configuration data | Roblox Simulator (six fields TBD; only approved data) | May be offered only as prefill candidates after explicit user action; never financial-model parameters. |
-| Derived values (only if optional value is approved) | Roblox Simulator, e.g. `derived_visual_capacity_mwp` | Optional, clearly labelled derived; never authoritative financial result; any mapping to calculator `capacity_mwp` is optional and requires separate Owner approval; calculator validates/warns discrepancy; never silently overwrites `capacity_mwp`. |
+| Roblox-originated physical/visual configuration data | Roblox Simulator (seven fields; detailed specs pending; only approved data; excludes `panel_orientation` in favour of independent `panel_azimuth_deg` and `panel_tilt_deg`) | May be offered only as prefill candidates after explicit user action; never financial-model parameters. |
+| Derived values (only if optional value is approved) | Roblox Simulator, e.g. `derived_visual_capacity_mwp` | Optional, clearly labelled derived; never authoritative financial result; mapping to calculator `capacity_mwp` is excluded from Phase 2 and requires separate Owner approval; calculator validates/warns discrepancy; never silently overwrites `capacity_mwp`. |
 | Financial-model parameters (22) | Web Calculator exclusively (registry `data/defaults.toml`) | Owned/managed/calculated/displayed only by calculator; Roblox MUST NOT expose/edit/calculate/manage or supply them as financial assumptions. |
 | Calculator defaults and user-entered values | Web Calculator | Used for missing financial inputs and user review/modification; presented for explicit user confirmation before calculation. |
 | Validation and user confirmation requirements | Calculator-side (future implementation) | Calculator validates incoming physical data, presents mapped values for review, requires explicit user review/confirmation; receiving data never auto-executes calculation. |
@@ -253,8 +253,8 @@ Example derivation: 1,000,000 panels × 550 Wp = 550 MWp optional `derived_visua
 
 | Category | Owner / source | Design requirement |
 |---|---|---|
-| Physical/visual configuration data originating from Roblox | Roblox Simulator (six fields TBD; only approved fields) | Outbound prefill candidates only; no financial-model parameters; no automatic/background send; only after explicit user action. |
-| Derived values (only if optional value is separately approved) | Roblox Simulator (e.g. `derived_visual_capacity_mwp`) | Labelled derived visual value distinct from calculator `capacity_mwp`; never a financial assessment result; any mapping to calculator `capacity_mwp` is optional and requires separate Owner approval; calculator validates/warns on discrepancy; never silently overwrites calculator `capacity_mwp`. |
+| Physical/visual configuration data originating from Roblox | Roblox Simulator (seven fields; detailed specs pending; only approved fields) | Outbound prefill candidates only; no financial-model parameters; no automatic/background send; only after explicit user action. |
+| Derived values (only if optional value is separately approved) | Roblox Simulator (e.g. `derived_visual_capacity_mwp`) | Labelled derived visual value distinct from calculator `capacity_mwp`; never a financial assessment result; mapping to calculator `capacity_mwp` is excluded from Phase 2 and requires separate Owner approval; calculator validates/warns on discrepancy; never silently overwrites calculator `capacity_mwp`. |
 | Financial-model parameters (all 22) | Web Calculator exclusively (`my-solar-invt-cal/data/defaults.toml` registry) | Owned/edited/calculated/displayed only by calculator; Roblox MUST NOT expose/edit/calculate/manage; not accepted as Roblox-supplied assumptions. |
 | Calculator defaults and user-entered/modified values | Web Calculator | Fill missing financial inputs (defaults or user entry); user modifies/reviews financial assumptions in calculator; provenance shown to user. |
 | Validation and user confirmation requirements | Web Calculator (future implementation) | Calculator validates received physical data, presents mapped values for user review, requires explicit user confirmation of financial assumptions; receiving data NEVER auto-executes calculation. |
@@ -273,7 +273,8 @@ Example derivation: 1,000,000 panels × 550 Wp = 550 MWp optional `derived_visua
     "panel_rating_wp": null,
     "land_area_ha": null,
     "array_spacing_m": null,
-    "panel_orientation": null,
+    "panel_azimuth_deg": null,
+    "panel_tilt_deg": null,
     "farm_layout": null
   },
   "derived_values": {
@@ -293,14 +294,14 @@ Example derivation: 1,000,000 panels × 550 Wp = 550 MWp optional `derived_visua
 }
 ```
 
-The `null`/`TBD` entries show structure only; they do not define types, units, ranges, defaults or values for the six fields. Financial-model parameters are deliberately absent from the Roblox-outbound envelope; the calculator owns its defaults/user-entered financial inputs. A future acknowledgement/prefill-preview design may return only validation status/mapped prefill candidate metadata and `calculation_executed: false` plus `requires_user_confirmation: true`; it must not return calculated financial results to Roblox or auto-execute the Python engine.
+The `null`/`TBD` entries show structure only; they do not define types, units, ranges, defaults or values for the seven fields. Financial-model parameters are deliberately absent from the Roblox-outbound envelope; the calculator owns its defaults/user-entered financial inputs. A future acknowledgement/prefill-preview design may return only validation status/mapped prefill candidate metadata and `calculation_executed: false` plus `requires_user_confirmation: true`; it must not return calculated financial results to Roblox or auto-execute the Python engine.
 
 **Rules:**
 - Roblox-originated contract data is physical/visual configuration prefill candidates only; it does not carry financial-model parameter values/assumptions. Any derived value is optional/approved and clearly labelled derived; never authoritative financial output.
 - **Receiving data MUST NOT execute calculation.** Calculator receives/validates physical data, presents only approved mapped values as prefill candidates for review, handles missing financial inputs via its existing defaults or user entry, requires explicit user confirmation of financial assumptions, and only then executes the Python engine in the web calculator.
 - **Value provenance:** calculator distinguishes physical prefill candidates received from Roblox, calculator defaults (including missing financial inputs), user-entered/modified values and missing/invalid values; never silently overwrites financial assumptions or `capacity_mwp`.
 - **Validation:** incoming physical data must pass contract/structure/version/type/range/permitted-value validation (once physical definitions approved); invalid data rejected/flagged with clear field-level errors and no silent partial application.
-- **Capacity consistency:** if panel count/rating available and an optional approved `derived_visual_capacity_mwp` is compared/offered for calculator `capacity_mwp`, calculator warns on discrepancy; any mapping is optional and requires separate Owner approval; never silently overwrite `capacity_mwp`; panel count/rating not currently in calculator and not assumed.
+- **Capacity consistency:** if panel count/rating available and an optional approved `derived_visual_capacity_mwp` is compared/offered for calculator `capacity_mwp`, calculator warns on discrepancy; mapping to `capacity_mwp` is excluded from Phase 2 and requires separate Owner approval; never silently overwrite `capacity_mwp`; panel count/rating not currently in calculator and not assumed.
 - **Versioning/provenance:** contract version and physical-config contract version/provenance recorded; mismatches detected, not guessed. No financial registry schema version is managed by Roblox.
 - **Transports (future integration only):** manual copy-paste/Excel/API adapters would convert to this same design contract; no transport/API/backend/auth/calculator-side code implemented or authorised now.
 
@@ -375,7 +376,7 @@ Requirement traceability: tests/checks should reference SRS IDs (`FR-###`, `NFR-
 - Actual rendering limits and LOD behaviour for grouped representations are unmeasured; budgets must be established in Phase 3, and 30 FPS / 2-second targets remain provisional until benchmarked and owner-approved.
 - Server-side vs client-side generation is an open Phase 3 evaluation; neither is assumed final.
 - Roblox coordinate/extent limits for very large farms need verification during generation design.
-- Physical/visual field definitions (types/units/ranges/defaults/permitted values) for the six fields remain TBD and need owner approval before relevant implementation/acceptance.
+- Physical/visual field high-level direction for the seven fields is recorded in `docs/phase-02-entry-decision-record.md` (31 December 2026); detailed specifications (types where unresolved/units/ranges/defaults/precision/conventions/permitted values) remain pending Owner approval, including explicit confirmation of the `farm_layout` direction if not already covered, before relevant implementation/acceptance.
 - Scope-separation risk: financial-parameter registry/editor/validation infrastructure must not remain in Roblox; all 22 financial-model parameters belong exclusively to the calculator. See `docs/scope-impact-report-roblox-calculator-separation.md`.
 - Optional integration risks: coupling applications, auto-executing calculation on receipt, silently overwriting calculator assumptions/`capacity_mwp`, unclear physical-prefill mappings/capacity discrepancy handling; must keep standalone use and explicit user confirmation central; no financial-model parameters from Roblox.
 - Optional API/backend/auth/transport design/hosting and Excel processing path undecided; no endpoint exists; implementation requires future separate authorisation; must avoid premature infrastructure and never make API a prerequisite.
