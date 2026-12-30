@@ -1,6 +1,6 @@
 # AGENTS.md — My Solar Roblox Simulator
 
-> **Status: ACCEPTED — M0 documentation baseline (30 December 2026).** Accepted by the Project Owner as the project instruction baseline (`docs/phase-00-owner-acceptance.md`). M0 acceptance is not evidence of runtime, Studio or performance validation. Phase 1 is AUTHORISED — ready to proceed (not started); later phases remain Proposed. See `PROJECT-ROADMAP.md` for phase status.
+> **Status: ACCEPTED — M0 documentation baseline (30 December 2026).** Accepted by the Project Owner as the project instruction baseline (`docs/phase-00-owner-acceptance.md`). M0 acceptance is not evidence of runtime, Studio or performance validation. Phase 1 is IN PROGRESS — foundation prepared; Roblox Studio verification BLOCKED / NOT VERIFIED (not completed or accepted); later phases remain Proposed. See `PROJECT-ROADMAP.md` for phase status.
 
 ## Project purpose
 
@@ -51,7 +51,7 @@ Roblox Studio, Luau CLI tools, Selene, StyLua and automated Luau test runners ar
 ## Current authorisation
 
 - M0 documentation baseline is **ACCEPTED** (30 December 2026; `docs/phase-00-owner-acceptance.md`).
-- Phase 1 (Rojo Workflow and Roblox UI Shell) is **AUTHORISED — ready to proceed (not started)**; see `docs/phase-01-entry-plan.md`. Do not begin implementation unless the current task explicitly requests it.
+- Phase 1 (Rojo Workflow and Roblox UI Shell) is **IN PROGRESS — foundation prepared; Roblox Studio verification BLOCKED / NOT VERIFIED (not completed or accepted)**; see `docs/phase-01-entry-plan.md` and `docs/phase-01-verification-record.md`. Implement only within the authorised Phase 1 scope and do not proceed to Phase 2 without separate owner authorisation.
 - Phases 2–8 remain **Proposed** (not approved, started, completed or accepted) in `PROJECT-ROADMAP.md`.
 - Do not implement features beyond the authorised phase scope or the user's request. If a task seems to need extra features, stop and ask.
 - Do not commit or push unless the user asks. When asked, follow the repository's existing Git configuration.

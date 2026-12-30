@@ -55,6 +55,6 @@ The following remain open and are not resolved by M0 acceptance:
 
 ## Acceptance statement
 
-**M0 — Project Documentation and Specification Baseline is ACCEPTED as of 30 December 2026.** Phase 1 is authorised to proceed, but is not started or completed. Technical limitations, TBD decisions and later phase statuses remain visible in the accepted roadmap and related documents.
+**M0 — Project Documentation and Specification Baseline is ACCEPTED as of 30 December 2026.** As of this acceptance, Phase 1 was authorised to proceed but had not been started or completed; current Phase 1 progress/status is tracked in `PROJECT-ROADMAP.md` and `docs/phase-01-verification-record.md`. Technical limitations, TBD decisions and later phase statuses remain visible in the accepted roadmap and related documents.
 
 **Post-acceptance owner decision (UI construction):** The Project Owner subsequently selected **Luau code-built UI** as the primary UI construction approach, managed through Rojo; Hybrid UI is permitted only as an optional future approach if specific visual design requirements justify it and is not required for Phase 1. This decision is recorded in `docs/phase-01-entry-plan.md` and does not change the M0 acceptance scope, runtime/performance exclusions or other TBD decisions.

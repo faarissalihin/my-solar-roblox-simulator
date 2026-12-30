@@ -1,6 +1,6 @@
 # Phase 1 Entry Plan — Rojo Workflow and Roblox UI Shell
 
-> **Status: PREPARED (documentation/planning only). Phase 1 is AUTHORISED — ready to proceed, but NOT STARTED.** This plan does not implement anything and does not resolve outstanding TBD decisions. The roadmap Phase 1 definition (`PROJECT-ROADMAP.md`) and the five M0-accepted documents remain the governing specification; see `docs/phase-00-owner-acceptance.md`. **Owner-approved UI construction decision:** Luau code-built UI is the primary UI approach; Hybrid UI is an optional future approach, not required for Phase 1 (see "UI construction decision" below).
+> **Status: IN PROGRESS — Phase 1 foundation and Luau UI shell prepared; Roblox Studio verification BLOCKED / NOT VERIFIED (not completed or accepted).** See `docs/phase-01-verification-record.md` for static checks performed and blocked Studio checks. The roadmap Phase 1 definition (`PROJECT-ROADMAP.md`) and the five M0-accepted documents remain the governing specification; see `docs/phase-00-owner-acceptance.md`. **Owner-approved UI construction decision:** Luau code-built UI is the primary UI approach; Hybrid UI is an optional future approach, not required for Phase 1 (see "UI construction decision" below).
 
 ## Objective and scope
 
@@ -14,7 +14,7 @@
 - **Hybrid UI** (creating or customising selected UI components in Roblox Studio) is permitted only as a future optional approach if specific visual design requirements justify it. It is **not required** for the current Phase 1 implementation; no `StarterGui` mapping or Studio-mapped UI component is required in Phase 1.
 - Actual visual, runtime, sync and placeholder verification still requires **Roblox Studio**; Luau code-built UI does not remove the Studio verification dependency or imply that Studio/runtime has been tested.
 
-**In scope (proposed Phase 1 tasks, none started):**
+**In scope (Phase 1 tasks; foundation prepared, Roblox Studio verification pending):**
 - Create the accepted proposed `default.project.json` mappings and `src/` folders (`src/shared`, `src/server`, `src/client`), with minimal client/server entry scripts and placeholder ModuleScripts.
 - Build a **Luau code-built UI shell** with modular screen/component modules and navigation between Configuration, Visualisation, Results and Scenarios screens, with presentation/interaction logic separated appropriately and a consistent minimal style.
 - Keep UI modules separate from solar configuration logic and solar farm generation logic (neither is implemented in Phase 1).
@@ -38,7 +38,7 @@
 
 ## Tasks in order
 
-### A. Tasks that can proceed without Roblox Studio (once implementation is started)
+### A. Tasks that can proceed without Roblox Studio (Phase 1 foundation prepared; maintain only within authorised scope)
 
 1. **Confirm Phase 1 entry/scope and remaining setup details** — the UI construction decision is already confirmed (Luau code-built UI primary; Hybrid UI optional future only); confirm any workspace/place setup preferences and keep Phase 1 scope limited to shell/placeholder work.
 2. **Create proposed project mappings** — add `default.project.json` per accepted architecture (`src/shared` → `ReplicatedStorage.Shared`, `src/server` → `ServerScriptService.Server`, `src/client` → `StarterPlayer.StarterPlayerScripts.Client`) and create `src/shared`, `src/server`, `src/client` skeletons; Rojo manages/syncs this structure.
@@ -79,4 +79,4 @@
 - **Outstanding TBD decisions (unchanged):** visual field definitions, prefill mappings, Phase 3 generation side, optional integration transport/API design/auth/hosting, and target devices/performance approvals remain TBD for their relevant later phases; none is resolved or required for Phase 1.
 - **Not prerequisites:** web calculator availability, API/backend, multiplayer, persistence, analytics, Excel/handoff transport or performance benchmark targets; Hybrid UI is not required for Phase 1.
 
-Skipped/not started: all Phase 1 implementation tasks and Studio verification remain pending; this document is planning only.
+Implementation status: Phase 1 foundation files and static checks are prepared (`docs/phase-01-verification-record.md`); Studio-dependent verification tasks remain BLOCKED / NOT VERIFIED, so Phase 1 is not completed or accepted. This document remains the planning baseline.

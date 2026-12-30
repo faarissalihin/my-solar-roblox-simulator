@@ -1,6 +1,6 @@
 # My Solar Roblox Simulator — Software Requirements Specification
 
-> **Status: ACCEPTED — M0 baseline (30 December 2026).** Accepted as the project specification baseline (`docs/phase-00-owner-acceptance.md`); requirements describe intended behaviour for future approved phases and none are implemented. M0 acceptance is not runtime, Studio or performance validation. Phase 1 is AUTHORISED — ready to proceed (not started); phases 2–8 remain Proposed. All TBD decisions and technical limitations remain as listed in this specification.
+> **Status: ACCEPTED — M0 baseline (30 December 2026).** Accepted as the project specification baseline (`docs/phase-00-owner-acceptance.md`); requirements describe intended behaviour for future approved phases. M0 acceptance is not runtime, Studio or performance validation. Phase 1 is IN PROGRESS — foundation prepared; Roblox Studio verification BLOCKED / NOT VERIFIED (not completed or accepted); phases 2–8 remain Proposed. All TBD decisions and technical limitations remain as listed in this specification.
 
 - Repository: <https://github.com/faarissalihin/my-solar-roblox-simulator>
 - Related calculator: <https://github.com/faarissalihin/my-solar-invt-cal> (live demo: <https://my-solar-invt-cal.streamlit.app/>)

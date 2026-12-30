@@ -1,6 +1,6 @@
 # My Solar Roblox Simulator — Preliminary Technical Architecture
 
-> **Status: ACCEPTED — M0 baseline (30 December 2026).** Accepted as the project architecture baseline (`docs/phase-00-owner-acceptance.md`). No architecture item below is implemented; proposed approaches remain subject to evaluation within the relevant authorised phase, and M0 acceptance is not runtime, Studio or performance validation. Phase 1 is AUTHORISED — ready to proceed (not started); phases 2–8 remain Proposed. See `docs/MY-SOLAR-SIMULATOR-SRS.md` for requirements and `PROJECT-ROADMAP.md` for phases.
+> **Status: ACCEPTED — M0 baseline (30 December 2026).** Accepted as the project architecture baseline (`docs/phase-00-owner-acceptance.md`). It remains the architecture specification; Phase 1 foundation files have been prepared from the proposals below, but Roblox Studio sync/runtime and later proposals remain unverified/not implemented. M0 acceptance is not runtime, Studio or performance validation. Phase 1 is IN PROGRESS — foundation prepared; Roblox Studio verification BLOCKED / NOT VERIFIED (not completed or accepted); phases 2–8 remain Proposed. See `docs/MY-SOLAR-SIMULATOR-SRS.md` for requirements and `PROJECT-ROADMAP.md` for phases.
 
 ## 1. Basis and confirmed vs proposed
 
@@ -98,7 +98,7 @@ works with no Roblox data. Neither requires the other to be active.
 
 ## 5. Proposed Luau project organisation and Rojo integration
 
-No Rojo configuration currently exists; this is a proposal. Nothing has been created in the repository yet.
+Phase 1 foundation files have been created from this proposal (`default.project.json` and `src/`); static `rojo build` succeeded, but Roblox Studio sync/runtime verification is BLOCKED / NOT VERIFIED. This section remains the architecture baseline.
 
 ### Proposed directory layout
 
@@ -162,7 +162,7 @@ Mapping purpose:
 - `StarterPlayer.StarterPlayerScripts.Client` ← `src/client`: client bootstrap, UI and camera code.
 
 Notes and caveats:
-- Rojo requires the mapped paths to exist; create the directories as part of the authorised Phase 1 implementation scope when started (not created yet).
+- Rojo requires the mapped paths to exist; Phase 1 foundation directories have been created and validated by static `rojo build` only. Roblox Studio sync/execution remains BLOCKED / NOT VERIFIED.
 - `StarterGui` is intentionally not mapped initially. **Owner-approved UI construction decision:** the primary UI approach is **Luau code-built UI** managed through Rojo, with modular maintainable components and presentation/interaction logic separated appropriately; UI stays separate from solar configuration and farm generation logic. Hybrid UI (Studio-created/customised components) is an optional future approach only if specific visual design requirements justify it and is not required for Phase 1. Actual visual/runtime verification still requires Roblox Studio.
 - No `Workspace` mapping is proposed; generated farm instances are created at runtime on the side selected in Phase 3 (server or client) and must not be committed as place binaries.
 - Rojo sync, plugin setup and `default.project.json` validity have NOT been tested in Roblox Studio in this environment.

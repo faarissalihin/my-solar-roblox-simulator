@@ -32,7 +32,13 @@ The Python calculation engine remains the authoritative source for financial cal
 
 **M0 — Project Documentation and Specification Baseline: ACCEPTED (30 December 2026).** The five project documents (`AGENTS.md`, `PROJECT-ROADMAP.md`, `docs/MY-SOLAR-SIMULATOR-SRS.md`, `docs/MY-SOLAR-SIMULATOR-ARCHITECTURE.md`, `docs/ROBLOX-DEVELOPMENT-GUIDELINES.md`) are accepted as the project specification baseline. See [`docs/phase-00-owner-acceptance.md`](docs/phase-00-owner-acceptance.md).
 
-**Phase 1 — Rojo Workflow and Roblox UI Shell: AUTHORISED — ready to proceed (not started).** See the Phase 1 entry plan in [`docs/phase-01-entry-plan.md`](docs/phase-01-entry-plan.md). No application code, `default.project.json`, `src/` tree or Roblox place has been created, and Roblox Studio/Rojo synchronisation/Luau runtime have not been verified yet. Visual configuration field definitions remain TBD, and integration with the original Solar Investment Calculator remains optional future work.
+**Phase 1 — Rojo Workflow and Roblox UI Shell: IN PROGRESS — foundation prepared; Roblox Studio verification BLOCKED / NOT VERIFIED (not completed or accepted).** The Phase 1 entry plan is at [`docs/phase-01-entry-plan.md`](docs/phase-01-entry-plan.md) and static verification details are at [`docs/phase-01-verification-record.md`](docs/phase-01-verification-record.md). The Rojo project mapping (`default.project.json`) and Luau UI shell foundation (`src/`) are present and pass static `rojo build`, but Roblox Studio/Rojo synchronisation, Luau runtime, UI rendering and client/server behaviour have not been verified. Visual configuration field definitions remain TBD, and integration with the original Solar Investment Calculator remains optional future work.
+
+### Local development (Phase 1)
+
+- Local tool detected: Rojo `7.8.1` (`rojo --version`). Roblox Studio is not available/verified in this Linux environment.
+- From the repository root, run `rojo serve default.project.json` to start the local Rojo server (not started or verified in Studio here).
+- Expected Roblox Studio workflow: open the place in the owner's Roblox Studio, connect the Rojo plugin to the local server, verify the mapped tree (`ReplicatedStorage.Shared`, `ServerScriptService.Server`, `StarterPlayerScripts.Client`), play-test the UI shell, and record actual results. See [`docs/ROBLOX-DEVELOPMENT-GUIDELINES.md`](docs/ROBLOX-DEVELOPMENT-GUIDELINES.md) and [`docs/phase-01-verification-record.md`](docs/phase-01-verification-record.md). Do not claim Studio/runtime verification until it is actually performed.
 
 ## Related Project
 

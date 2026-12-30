@@ -1,6 +1,6 @@
 # My Solar Roblox Simulator — Development Roadmap
 
-> **Status: ACCEPTED — M0 baseline (30 December 2026).** M0: **ACCEPTED** (`docs/phase-00-owner-acceptance.md`). Phase 1: **AUTHORISED — ready to proceed (not started)** (`docs/phase-01-entry-plan.md`). Phases 2–8: **Proposed** (not approved, started, completed or accepted). M0 acceptance is not evidence of runtime, Studio or performance validation. Each phase requires explicit owner approval before implementation begins.
+> **Status: ACCEPTED — M0 baseline (30 December 2026).** M0: **ACCEPTED** (`docs/phase-00-owner-acceptance.md`). Phase 1: **IN PROGRESS — foundation prepared; Roblox Studio verification BLOCKED / NOT VERIFIED (not completed or accepted)** (`docs/phase-01-entry-plan.md`, `docs/phase-01-verification-record.md`). Phases 2–8: **Proposed** (not approved, started, completed or accepted). M0 acceptance is not evidence of runtime, Studio or performance validation. Each phase requires explicit owner approval before implementation begins.
 
 Related documents: `AGENTS.md`, `docs/MY-SOLAR-SIMULATOR-SRS.md`, `docs/MY-SOLAR-SIMULATOR-ARCHITECTURE.md`, `docs/ROBLOX-DEVELOPMENT-GUIDELINES.md`.
 
@@ -65,7 +65,7 @@ Related documents: `AGENTS.md`, `docs/MY-SOLAR-SIMULATOR-SRS.md`, `docs/MY-SOLAR
 
 ## Phase 1 — Rojo Workflow and Roblox UI Shell
 
-**Status:** AUTHORISED — ready to proceed (not started). Phase 1 entry plan: `docs/phase-01-entry-plan.md`.
+**Status:** IN PROGRESS — Phase 1 foundation and Luau UI shell prepared; Roblox Studio verification BLOCKED / NOT VERIFIED (not completed or accepted). Phase 1 entry plan: `docs/phase-01-entry-plan.md`; static verification record: `docs/phase-01-verification-record.md`.
 
 **Objective:** Establish a working local Rojo-to-Studio workflow and a navigable UI shell with clearly labelled placeholder states.
 
@@ -330,7 +330,7 @@ Related documents: `AGENTS.md`, `docs/MY-SOLAR-SIMULATOR-SRS.md`, `docs/MY-SOLAR
 | Phase | Title | Milestone | Status |
 |---|---|---|---|
 | 0 | Foundation and Specifications | M0 | ACCEPTED (30 December 2026) |
-| 1 | Rojo Workflow and Roblox UI Shell | M1 | AUTHORISED — ready to proceed (not started) |
+| 1 | Rojo Workflow and Roblox UI Shell | M1 | IN PROGRESS — foundation prepared; Studio verification BLOCKED / NOT VERIFIED (not completed or accepted) |
 | 2 | Parameter Management, Data Contract and Validation | M2 | Proposed |
 | 3 | 3D Solar Farm Configuration and Procedural Generation | M3 | Proposed |
 | 4 | Configuration Summary and Demo Placeholder Results | — | Proposed |
