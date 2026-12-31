@@ -6,6 +6,8 @@
 **Related branch:** `review/roblox-calculator-scope-separation-20261230`  
 **Related commit:** `4180cd1`
 
+> **Subsequent Owner decision update — 31 December 2026:** Initial simulator defaults for all seven fields were subsequently approved in `docs/phase-02-initial-defaults-owner-decision.md` (`panel_count = 500000`, `panel_rating_wp = 550`, `land_area_ha = 400`, `array_spacing_m = 5.0`, `panel_azimuth_deg = 180`, `panel_tilt_deg = 15`, `farm_layout = rectangular`). The `farm_layout` option list was also approved as a closed list: `rectangular`, `land_fitted`, `custom`. This update supersedes the pending-default status and pending `farm_layout` option confirmation in Section 3 and Section 9; ranges, limits, precision rules, angle conventions, validation rules and constraints remain pending. Phase 2 remains **PROPOSED — NOT AUTHORISED**.
+
 ## 1. Purpose
 
 This document records Project Owner decisions concerning the proposed Phase 2 — Physical/Visual Configuration Contract and Validation.

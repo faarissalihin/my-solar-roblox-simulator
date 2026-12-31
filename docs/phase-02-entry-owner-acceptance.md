@@ -1,6 +1,8 @@
 # Phase 2 Entry — Project Owner Acceptance Record
 
 > **Status: ENTRY DECISION RECORD ACCEPTED — PHASE 2 REMAINS PROPOSED — NOT AUTHORISED.**
+>
+> **Subsequent Owner decision update — 31 December 2026:** Initial simulator defaults for the seven fields were subsequently approved in `docs/phase-02-initial-defaults-owner-decision.md`, and the `farm_layout` option list was approved as a closed list (`rectangular`, `land_fitted`, `custom`). The references to pending defaults and pending `farm_layout` option confirmation in the original Pending specifications section below are superseded to that extent; ranges, limits, precision rules, angle conventions, validation rules and constraints remain pending. Phase 2 remains **PROPOSED — NOT AUTHORISED**.
 
 ## Identification
 

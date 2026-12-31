@@ -12,8 +12,10 @@
 - **Authoritative baseline:**
   - `docs/phase-02-entry-decision-record.md` (entry decisions, 31 December 2026)
   - `docs/phase-02-entry-owner-acceptance.md` (Owner acceptance of the entry decision record, 31 December 2026)
+  - `docs/phase-02-initial-defaults-owner-decision.md` (Owner-approved initial defaults, 31 December 2026)
   - `docs/scope-impact-report-roblox-calculator-separation.md` (30 December 2026 scope decision, with successor note)
 - **Proposal status:** DRAFT — NOT AUTHORISED
+- **Owner-approved initial defaults status:** Recorded in `docs/phase-02-initial-defaults-owner-decision.md` (defaults only; implementation not authorised)
 
 ## 1. Proposed objective and implementation scope
 
@@ -41,19 +43,19 @@ Phase 2 remains limited to physical/visual configuration. Roblox does not expose
 
 The original six-field proposal is amended to seven fields. `panel_orientation` is replaced by two independent fields: `panel_azimuth_deg` and `panel_tilt_deg`.
 
-| Field | Approved definition direction | Detailed specification status |
-|---|---|---|
-| `panel_count` | Integer; unit is number of panels | Exact minimum, maximum and UI limit pending |
-| `panel_rating_wp` | Panel rating in Wp | Exact valid range and default pending |
-| `land_area_ha` | Land area in hectares | Decimal precision and valid range pending |
-| `array_spacing_m` | Array spacing in metres; spacing meaning must be documented precisely | Exact spacing convention and valid range pending |
-| `panel_azimuth_deg` | Panel/array azimuth in degrees | Angle convention, valid range and default pending |
-| `panel_tilt_deg` | Panel tilt in degrees | Valid range and default pending |
-| `farm_layout` | Solar farm layout pattern | Permitted layout options and whether the list is closed pending |
+| Field | Approved definition direction | Owner-approved initial default | Remaining detailed specification |
+|---|---|---|---|
+| `panel_count` | Integer; unit is number of panels | `500000` | Exact minimum, maximum and UI limit pending |
+| `panel_rating_wp` | Panel rating in Wp | `550` | Exact valid range pending |
+| `land_area_ha` | Land area in hectares | `400` (400 ha = 4,000,000 m² = 4 km²) | Decimal precision and valid range pending |
+| `array_spacing_m` | Array spacing in metres; horizontal distance between equivalent reference points on two adjacent panel rows (row pitch), not the clear physical gap | `5.0` | Valid range pending |
+| `panel_azimuth_deg` | Panel/array azimuth in degrees | `180` | Angle convention and valid range pending |
+| `panel_tilt_deg` | Panel tilt in degrees | `15` | Valid range pending |
+| `farm_layout` | Solar farm layout pattern; closed option list: `rectangular` (standard rectangular layout), `land_fitted` (automatic panel layout within land boundary), `custom` (user determines number and position of layout blocks) | `rectangular` (standard rectangular land area; system automatically generates length and width) | Validation rules and constraints for the closed option list pending |
 
 `panel_azimuth_deg` and `panel_tilt_deg` represent different geometric properties and must be specified and validated independently.
 
-No numerical ranges, defaults, precision, spacing/angle conventions, constraints or `farm_layout` options are defined or invented by this proposal.
+The initial defaults are Owner-approved as simplified visual simulator defaults, not engineering specifications or validated real-world solar-farm design parameters. The `farm_layout` option list is approved as a closed list (`rectangular`, `land_fitted`, `custom`). Other technical limits, ranges, precision rules, angle conventions, validation rules and constraints are not defined or invented by this proposal.
 
 ## 3. Proposed deliverables
 
@@ -71,7 +73,7 @@ Configuration UI integration for Owner-approved physical/visual fields only, wit
 
 ### 3.4 Server-authoritative configuration state
 
-Server-authoritative accepted physical/visual configuration state, including last-valid retention on invalid submission, validation/rate/size limits on any minimal remote surface, and reset to Owner-approved physical defaults once defined. No persistence/DataStore, financial state or financial-model parameters.
+Server-authoritative accepted physical/visual configuration state, including last-valid retention on invalid submission, validation/rate/size limits on any minimal remote surface, and reset to the Owner-approved initial physical defaults. No persistence/DataStore, financial state or financial-model parameters.
 
 ### 3.5 Tests and verification record
 
@@ -101,7 +103,7 @@ Phase 2 implementation authorisation does **not** include:
 
 - Defines and versions only the seven Owner-approved physical/visual fields.
 - Contains no 22 financial-model parameters, financial registry snapshot, financial defaults/ranges or financial-parameter validation.
-- Uses only Owner-approved field definitions once the detailed specification gate is satisfied; no invented ranges/defaults/enums.
+- Uses the Owner-approved initial defaults in `docs/phase-02-initial-defaults-owner-decision.md` and only Owner-approved field definitions once the detailed specification gate is satisfied; no invented ranges/enums or other defaults.
 - Internal technical placeholders remain design/data-model scaffolding only and do not automatically create placeholder-only UI.
 
 ### 5.2 Shared physical/visual validation
@@ -115,7 +117,7 @@ Phase 2 implementation authorisation does **not** include:
 ### 5.3 Configuration UI
 
 - Displays only Owner-approved physical/visual fields with read-only metadata and permitted value-only editing.
-- Provides explicit invalid/loading/empty/error/reset states as applicable once definitions/defaults exist.
+- Provides explicit invalid/loading/empty/error/reset states as applicable, using the Owner-approved initial defaults for reset once implementation is authorised.
 - Contains no financial-model parameter editor, financial defaults, financial values or financial result displays.
 - Does not add placeholder-only UI as a Phase 2 deliverable.
 - Client UI constraints are presentation hints only; shared validation remains authoritative.
@@ -124,7 +126,7 @@ Phase 2 implementation authorisation does **not** include:
 
 - Server is authoritative for accepted physical/visual configuration state only.
 - Re-validates client physical/visual payloads; applies payload size/type/rate limits; retains last valid physical/visual configuration on invalid submission.
-- Supports reset to Owner-approved physical defaults once defined.
+- Supports reset to the Owner-approved initial physical defaults.
 - Contains no persistence/DataStore, financial state or calculator-owned financial-model parameters.
 
 ### 5.5 Tests and verification record
@@ -160,25 +162,27 @@ Phase 2 implementation authorisation does **not** include:
 
 ### 6.2 Owner approval gates
 
-1. **Field-specification gate (blocking):** Owner approves exact types where unresolved, units, ranges, defaults, precision, spacing/angle conventions, constraints and permitted `farm_layout` values for all seven fields.
+1. **Field-specification gate (blocking):** Owner approves remaining detailed specifications — exact types where unresolved, units where unresolved, ranges, precision rules, angle conventions, validation rules and constraints — for all seven fields. Owner-approved initial defaults and the closed `farm_layout` option list are already recorded in `docs/phase-02-initial-defaults-owner-decision.md` and do not by themselves satisfy this gate.
 2. **Contract/validation design gate:** final physical/visual configuration contract and validation design are reviewed/finalised.
 3. **Phase 2 implementation authorisation gate (blocking):** separate explicit Owner approval of this proposal or amended scope, deliverables and acceptance criteria.
 4. **Optional derived-capacity gate:** if `derived_visual_capacity_mwp` is implemented, confirm the approved field definitions make it possible and keep it clearly labelled as optional/derived.
 5. **Any `capacity_mwp` mapping:** excluded and requires separate explicit Owner approval before any work.
 6. **Tooling gate:** any dependency/test framework/tool not already approved requires separate Owner approval.
 
-## 7. Outstanding field specifications and pending `farm_layout` confirmation
+## 7. Outstanding field specifications
+
+The Owner-approved initial defaults and closed `farm_layout` option list are recorded in `docs/phase-02-initial-defaults-owner-decision.md`. They are defaults/options only and do not approve technical limits or validation rules.
 
 The following remain pending and must not be invented:
 
 - `panel_count`: exact minimum, maximum and UI limit.
-- `panel_rating_wp`: exact valid range and default.
+- `panel_rating_wp`: exact valid range.
 - `land_area_ha`: decimal precision and valid range.
-- `array_spacing_m`: exact spacing convention and valid range.
-- `panel_azimuth_deg`: angle convention, valid range and default.
-- `panel_tilt_deg`: valid range and default.
-- `farm_layout`: permitted layout options and whether the list is closed.
-- Explicit Owner confirmation of the `farm_layout` definition direction if not already covered by the Owner's response.
+- `array_spacing_m`: valid range.
+- `panel_azimuth_deg`: angle convention and valid range.
+- `panel_tilt_deg`: valid range.
+- `farm_layout`: validation rules and constraints for the approved closed option list (`rectangular`, `land_fitted`, `custom`). Initial default `rectangular` and its standard-rectangular-area definition are recorded; the system automatically generates length and width.
+- Validation rules and any technical constraints not listed as approved.
 
 ## 8. Owner approval section
 
