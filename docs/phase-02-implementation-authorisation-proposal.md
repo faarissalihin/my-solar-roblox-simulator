@@ -1,6 +1,6 @@
 # Phase 2 Implementation Authorisation Proposal
 
-> **Status: DRAFT — NOT AUTHORISED.** This proposal does not authorise Phase 2 implementation. The Phase 2 specification is accepted by the Owner (`docs/phase-02-specification-owner-acceptance.md`), but Phase 2 remains **SPECIFICATION ACCEPTED — IMPLEMENTATION NOT AUTHORISED** until a separate explicit Project Owner implementation authorisation is recorded.
+> **Status: AUTHORISED — 31 December 2026.** The Phase 2 specification is accepted by the Owner (`docs/phase-02-specification-owner-acceptance.md`), and full Phase 2 implementation, including the ODR-10 limited 3D visual prototype, is **AUTHORISED** by the Project Owner (`docs/phase-02-implementation-owner-authorisation.md`). Phase 3 and other out-of-scope work remain not authorised.
 
 ## Identification
 
@@ -15,12 +15,13 @@
   - `docs/phase-02-initial-defaults-owner-decision.md` (Owner-approved initial defaults, 31 December 2026)
   - `docs/phase-02-prototype-first-specification.md` (Prototype-First Specification, ACCEPTED BY OWNER, 31 December 2026)
   - `docs/phase-02-specification-owner-acceptance.md` (Owner acceptance of the Phase 2 specification, 31 December 2026)
+  - `docs/phase-02-implementation-owner-authorisation.md` (Owner implementation authorisation, full Phase 2 scope including ODR-10 limited 3D prototype, 31 December 2026)
   - `docs/phase-02-prototype-first-owner-decision.md` (ODR-10 Phase 2 Prototype Visual Scope Amendment and ODR-11 Controlled Prototype-First Field-Specification Gate, 31 December 2026)
   - `docs/scope-impact-report-roblox-calculator-separation.md` (30 December 2026 scope decision, with successor note)
-- **Proposal status:** DRAFT — NOT AUTHORISED
-- **Owner-approved initial defaults status:** Recorded in `docs/phase-02-initial-defaults-owner-decision.md` (defaults only; implementation not authorised)
+- **Proposal status:** AUTHORISED — 31 December 2026 (full Phase 2 scope)
+- **Owner-approved initial defaults status:** Recorded in `docs/phase-02-initial-defaults-owner-decision.md` (defaults only; implementation authorised separately on 31 December 2026)
 - **Owner-accepted field ranges:** `panel_rating_wp` `100–1,000 Wp`; `array_spacing_m` `1.0–20.0 m` (recorded in `docs/phase-02-prototype-first-specification.md`)
-- **Owner-approved scope/gate decisions:** ODR-10 limited Phase 2 3D prototype visual scope; ODR-11 Controlled Prototype-First Field-Specification Gate (neither is implementation authorisation)
+- **Owner-approved scope/gate decisions:** ODR-10 limited Phase 2 3D prototype visual scope; ODR-11 Controlled Prototype-First Field-Specification Gate; separate full Phase 2 implementation authorisation recorded in `docs/phase-02-implementation-owner-authorisation.md` (31 December 2026)
 
 ## 1. Proposed objective and implementation scope
 
@@ -186,7 +187,7 @@ Phase 2 implementation authorisation does **not** include:
 - Recorded Owner decisions ODR-10 (limited Phase 2 prototype visual scope) and ODR-11 (Controlled Prototype-First Field-Specification Gate) in `docs/phase-02-prototype-first-owner-decision.md`.
 - Owner-approved initial defaults, closed `farm_layout` option list and Owner-accepted `panel_rating_wp`/`array_spacing_m` ranges.
 - Clear, explicit, deterministic and testable configuration contract, related validation rules, logical panel count integrity and data safety rules per ODR-11 before related implementation begins; `Provisional` validation rules allowed only if clearly defined/testable/data-integrity safe; critical ambiguous rules not assumed; non-critical visual details may remain `Provisional`.
-- A separate explicit Owner decision authorising Phase 2 implementation (this proposal, after amendment/approval).
+- Recorded separate explicit Owner decision authorising Phase 2 implementation (`docs/phase-02-implementation-owner-authorisation.md`, 31 December 2026), covering the full Phase 2 scope including the ODR-10 limited 3D visual prototype.
 - Owner decision on test execution mechanism/tooling if automated Luau testing requires anything beyond existing approved mechanisms; no unapproved tools/frameworks/dependencies.
 - Roblox Studio manual verification remains Owner-environment dependent.
 
@@ -194,7 +195,7 @@ Phase 2 implementation authorisation does **not** include:
 
 1. **Controlled Prototype-First Gate (ODR-11):** configuration contract, related validation rules, logical panel count integrity and data safety rules must be clear, explicit, deterministic and testable before related implementation begins. Not all visual details need final specification before prototype; non-critical visual details may remain `Provisional`. `Provisional` validation rules may be used if clearly defined, testable and data-integrity safe; critical ambiguous rules must not be implemented on assumptions. `Provisional` means temporary defined rule (not vague/free), is not `Approved`, and remains reviewable after prototype evaluation. Changes to Owner decisions, contract or data integrity require appropriate Owner approval.
 2. **Contract/validation design gate:** physical/visual configuration contract and validation design are reviewed/finalised consistent with the Controlled Prototype-First Gate.
-3. **Phase 2 implementation authorisation gate (blocking):** separate explicit Owner approval of this proposal or amended scope, deliverables and acceptance criteria. ODR-10 and ODR-11 are not implementation authorisation.
+3. **Phase 2 implementation authorisation gate (blocking):** satisfied by the separate explicit Owner implementation authorisation recorded in `docs/phase-02-implementation-owner-authorisation.md` (31 December 2026), covering full Phase 2 scope including the ODR-10 limited 3D visual prototype; Phase 3 and other out-of-scope work remain not authorised. ODR-10 and ODR-11 are not implementation authorisation by themselves.
 4. **Optional derived-capacity gate:** if `derived_visual_capacity_mwp` is implemented, confirm the approved field definitions make it possible and keep it clearly labelled as optional/derived; it is not a mandatory prototype criterion.
 5. **Any `capacity_mwp` mapping:** excluded and requires separate explicit Owner approval before any work.
 6. **Tooling gate:** any dependency/test framework/tool not already approved requires separate Owner approval.
@@ -217,17 +218,17 @@ The following remain non-Approved and must not be invented or mislabelled:
 | Land aspect ratio 2:1, visual panel dimensions, visual grouping ratio | `Provisional`; 1:1000 grouping is illustrative only, actual representation counts `Requires testing` |
 | Derived visual capacity | Optional; not a mandatory prototype criterion; never automatically mapped to `capacity_mwp` |
 
-Critical configuration contract, related validation, logical panel count integrity and data safety rules must be clear, explicit, deterministic and testable before related implementation begins per ODR-11; non-critical visual details may remain provisional for the prototype. `Provisional` validation rules are temporary defined rules with testable outcomes that do not compromise data integrity and are not `Approved`; they may be used in the prototype, subject to separate implementation authorisation, but do not constitute automatic permission to implement and remain reviewable after prototype review. Final undecided validation rules are `Deferred` and require Owner approval before replacing prototype rules or final acceptance; critical ambiguous rules must not be implemented on assumptions.
+Critical configuration contract, related validation, logical panel count integrity and data safety rules must be clear, explicit, deterministic and testable before related implementation begins per ODR-11; non-critical visual details may remain provisional for the prototype. `Provisional` validation rules are temporary defined rules with testable outcomes that do not compromise data integrity and are not `Approved`; they may be used in the prototype, subject to the recorded implementation authorisation (`docs/phase-02-implementation-owner-authorisation.md`, 31 December 2026, full Phase 2 scope), but do not constitute automatic permission to implement and remain reviewable after prototype review. Final undecided validation rules are `Deferred` and require Owner approval before replacing prototype rules or final acceptance; critical ambiguous rules must not be implemented on assumptions.
 
 ## 8. Owner approval section
 
-> **This section is deliberately blank/pending. The Phase 2 specification is accepted (`docs/phase-02-specification-owner-acceptance.md`); this implementation proposal remains DRAFT — NOT AUTHORISED until the Project Owner records an explicit implementation-authorisation decision here or in a separate dated Owner decision record.**
+> **The Project Owner recorded implementation authorisation in `docs/phase-02-implementation-owner-authorisation.md` on 31 December 2026. This section records the resulting approval state.**
 
-- **Owner implementation-authorisation decision:** Pending — not approved
-- **Decision date:** TBD
-- **Approved scope / amendments:** TBD
-- **Conditions / required changes before implementation:** TBD
-- **Authorised implementation start:** TBD
-- **Owner acknowledgement:** TBD
+- **Owner implementation-authorisation decision:** AUTHORISED — full Phase 2 scope including the ODR-10 limited 3D visual prototype
+- **Decision date:** 31 December 2026
+- **Approved scope / amendments:** As recorded in `docs/phase-02-implementation-owner-authorisation.md` and this proposal; no amendments beyond the accepted specification and stated exclusions
+- **Conditions / required changes before implementation:** ODR-10/ODR-11 remain in force; `Provisional`/`Deferred`/`Requires testing` classifications unchanged; ODR-11 gate and tooling gate apply; Phase 3, API/backend/calculator integration, financial calculations in Roblox and ODR changes remain outside authorisation
+- **Authorised implementation start:** 31 December 2026 within authorised Phase 2 scope, subject to separate Owner direction for out-of-scope work
+- **Owner acknowledgement:** Recorded in `docs/phase-02-implementation-owner-authorisation.md` on 31 December 2026
 
-Approval of this proposal, if later granted, would authorise only the approved Phase 2 implementation scope (including only the ODR-10 limited prototype visual components) and would not authorise remaining Phase 3 scalable generation/benchmark work, API/backend/authentication/transport, financial calculations in Roblox or any change to the Web Solar Investment Calculator repository.
+Approval recorded in `docs/phase-02-implementation-owner-authorisation.md` authorises only the approved Phase 2 implementation scope (including only the ODR-10 limited prototype visual components) and does not authorise remaining Phase 3 scalable generation/benchmark work, API/backend/authentication/transport, financial calculations in Roblox or any change to the Web Solar Investment Calculator repository.

@@ -3,11 +3,11 @@
 
 **Document status:** ACCEPTED BY OWNER — 31 December 2026 (`docs/phase-02-specification-owner-acceptance.md`)
 
-**Implementation status:** NOT AUTHORISED
+**Implementation status:** AUTHORISED — 31 December 2026 (`docs/phase-02-implementation-owner-authorisation.md`)
 
-**Phase 2 status:** SPECIFICATION ACCEPTED — IMPLEMENTATION NOT AUTHORISED
+**Phase 2 status:** SPECIFICATION ACCEPTED — IMPLEMENTATION AUTHORISED
 
-**Governance decisions recorded:** ODR-10 and ODR-11, 31 December 2026 (`docs/phase-02-prototype-first-owner-decision.md`); Owner specification acceptance 31 December 2026 (`docs/phase-02-specification-owner-acceptance.md`)
+**Governance decisions recorded:** ODR-10 and ODR-11, 31 December 2026 (`docs/phase-02-prototype-first-owner-decision.md`); Owner specification acceptance 31 December 2026 (`docs/phase-02-specification-owner-acceptance.md`); Owner implementation authorisation 31 December 2026 (`docs/phase-02-implementation-owner-authorisation.md`)
 
 **Date:** 31 December 2026
 
@@ -485,7 +485,7 @@ The following matters remain non-Approved:
 - `Provisional` means a temporary rule defined for prototype purposes, not a vague or freely interpretable rule.
 - `Provisional` recommendations are not Owner decisions and must not be labelled or treated as `Approved`; they remain reviewable after the Owner evaluates the prototype.
 - Changes to Owner decisions, the configuration contract or data integrity still require appropriate Owner approval.
-- This gate does not remove Owner control over scope and implementation; a separate explicit implementation authorisation is still required.
+- This gate does not remove Owner control over scope and implementation; a separate explicit implementation authorisation is required. Full Phase 2 implementation authorisation is recorded in `docs/phase-02-implementation-owner-authorisation.md` (31 December 2026); Phase 3 remains not authorised.
 
 ## 14. Implementation governance
 
@@ -495,17 +495,17 @@ Recorded Owner governance decisions (31 December 2026):
 - **ODR-10 — Phase 2 Prototype Visual Scope Amendment** (`docs/phase-02-prototype-first-owner-decision.md`): limited 3D visual prototype components included in Phase 2; remaining Phase 3 work retained.
 - **ODR-11 — Controlled Prototype-First Field-Specification Gate** (`docs/phase-02-prototype-first-owner-decision.md`): critical contract/validation/integrity/data-safety rules clear; non-critical visual details may remain provisional; provisional is not approved; Owner decisions/contract/integrity changes require approval; Owner control over scope and implementation retained.
 
-The Project Owner accepted this specification on 31 December 2026 (`docs/phase-02-specification-owner-acceptance.md`). Specification acceptance does not reclassify `Provisional`, `Deferred` or `Requires testing` items as `Approved` and does not authorise implementation.
+The Project Owner accepted this specification on 31 December 2026 (`docs/phase-02-specification-owner-acceptance.md`) and separately authorised full Phase 2 implementation, including the ODR-10 limited 3D visual prototype, on 31 December 2026 (`docs/phase-02-implementation-owner-authorisation.md`). Specification acceptance does not reclassify `Provisional`, `Deferred` or `Requires testing` items as `Approved`. The implementation authorisation does not authorise Phase 3 or other out-of-scope work.
 
 The project status is:
 
-**Phase 2: SPECIFICATION ACCEPTED — IMPLEMENTATION NOT AUTHORISED**
+**Phase 2: SPECIFICATION ACCEPTED — IMPLEMENTATION AUTHORISED**
 
 The next governance steps are:
 
 1. Any material scope or product-boundary changes are recorded and require Owner approval.
-2. A separate explicit implementation authorisation is obtained.
-3. Only then may the approved Phase 2 implementation begin.
+2. Implementation proceeds within the authorised Phase 2 scope and retains the recorded `Provisional`, `Deferred` and `Requires testing` classifications and ODR-11 gate.
+3. Phase 3 or other out-of-scope work requires separate explicit Owner authorisation.
 
 No changes to `main`, no unapproved calculator changes and no unapproved integration work are implied by this document.
 
