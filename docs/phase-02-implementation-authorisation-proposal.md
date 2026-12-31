@@ -13,31 +13,41 @@
   - `docs/phase-02-entry-decision-record.md` (entry decisions, 31 December 2026)
   - `docs/phase-02-entry-owner-acceptance.md` (Owner acceptance of the entry decision record, 31 December 2026)
   - `docs/phase-02-initial-defaults-owner-decision.md` (Owner-approved initial defaults, 31 December 2026)
+  - `docs/phase-02-prototype-first-specification.md` (Prototype-First Specification, PROPOSED — FOR OWNER REVIEW, 31 December 2026)
+  - `docs/phase-02-prototype-first-owner-decision.md` (ODR-10 Phase 2 Prototype Visual Scope Amendment and ODR-11 Controlled Prototype-First Field-Specification Gate, 31 December 2026)
   - `docs/scope-impact-report-roblox-calculator-separation.md` (30 December 2026 scope decision, with successor note)
 - **Proposal status:** DRAFT — NOT AUTHORISED
 - **Owner-approved initial defaults status:** Recorded in `docs/phase-02-initial-defaults-owner-decision.md` (defaults only; implementation not authorised)
+- **Owner-accepted field ranges:** `panel_rating_wp` `100–1,000 Wp`; `array_spacing_m` `1.0–20.0 m` (recorded in `docs/phase-02-prototype-first-specification.md`)
+- **Owner-approved scope/gate decisions:** ODR-10 limited Phase 2 3D prototype visual scope; ODR-11 Controlled Prototype-First Field-Specification Gate (neither is implementation authorisation)
 
 ## 1. Proposed objective and implementation scope
 
 ### 1.1 Objective
 
-Establish a lightweight standalone Roblox **physical/visual configuration** foundation for the seven approved physical/visual fields: a versioned configuration contract, shared physical/visual validation, configuration UI integration, server-authoritative physical/visual configuration state, tests/verification, and a **design-only** future handoff contract.
+Establish a lightweight standalone Roblox **physical/visual configuration** foundation for the seven approved physical/visual fields: a versioned configuration contract, shared physical/visual validation, configuration UI integration, server-authoritative physical/visual configuration state, tests/verification, a **design-only** future handoff contract, and the ODR-10 limited 3D visual prototype subset (visual solar-farm generation from physical configuration, visual panel layout display, camera exploration and regeneration after valid configuration changes).
+
+The Prototype-First Specification (`docs/phase-02-prototype-first-specification.md`, PROPOSED — FOR OWNER REVIEW) uses Owner-approved decisions/defaults plus provisional recommendations where decisions remain outstanding. It uses only `Approved`, `Provisional`, `Deferred` and `Requires testing`. Only Owner-approved items are treated as accepted; provisional recommendations are not approved specifications.
+
+ODR-10 includes only the listed visual prototype components in Phase 2; it does not transfer the whole Phase 3 scope. Phase 3 retains scalable generation architecture evaluation, grouped representation refinement, chunking/streaming/LOD, performance profiling/benchmarks, stress testing, instance budgets and the benchmark report. Existing Phase 2 configuration contract, validation, server-authoritative state, tests/verification record and handoff contract deliverables remain required and are not replaced by the prototype visual subset.
 
 Phase 2 remains limited to physical/visual configuration. Roblox does not expose, edit, calculate or manage the 22 financial-model parameters, which belong exclusively to the standalone Web Solar Investment Calculator.
 
 ### 1.2 Proposed implementation scope
 
 - Define a versioned physical/visual configuration contract and data model for the seven approved fields only.
-- Implement shared pure physical/visual validation once the detailed field specifications are Owner-approved.
-- Integrate configuration UI for approved physical/visual fields only, after the field-specification gate is satisfied.
+- Implement shared pure physical/visual validation once the configuration contract, related validation rules, logical panel count integrity and data safety rules are clear, explicit, deterministic and testable per ODR-11 and implementation is authorised; clearly defined, testable, data-integrity-safe `Provisional` validation rules may be used; critical ambiguous rules must not be implemented on assumptions; non-critical visual details may remain `Provisional`.
+- Integrate configuration UI for approved physical/visual fields only, after the Controlled Prototype-First Gate requirements and implementation authorisation are satisfied.
 - Implement server-authoritative accepted physical/visual configuration state with minimal remote interaction and validation/rate/size limits, if required by the approved design.
+- Implement only the ODR-10 limited visual prototype subset: visual generation from physical/visual configuration, visual panel layout display, camera exploration and regeneration after valid configuration changes.
+- Retain all existing Phase 2 deliverables: configuration contract, validation, server-authoritative state, tests/verification record and design-only handoff contract.
 - Add tests/assert-based self-checks for shared physical/visual logic and record verification honestly, including what cannot be verified in the agent environment.
 - Document the future physical/visual handoff contract at design level only.
-- Record approved field definitions and implementation status in the appropriate documentation without inventing specifications.
+- Record approved field definitions, classifications and implementation status in the appropriate documentation without inventing specifications or treating provisional recommendations as `Approved`.
 
 ### 1.3 Optional item
 
-- `derived_visual_capacity_mwp` remains **optional** and conditional on Owner-approved field definitions. It is not a mandatory deliverable and must be labelled as a derived visual estimate, not a financial assessment result or calculator-owned `capacity_mwp`.
+- `derived_visual_capacity_mwp` remains **optional** and conditional on sufficiently clear field definitions (Owner-approved or clearly defined testable prototype rules under ODR-11). It is not a mandatory deliverable or mandatory prototype criterion and must be labelled as a derived visual estimate, not a financial assessment result or calculator-owned `capacity_mwp`.
 
 ## 2. Approved physical/visual configuration fields
 
@@ -45,17 +55,17 @@ The original six-field proposal is amended to seven fields. `panel_orientation` 
 
 | Field | Approved definition direction | Owner-approved initial default | Remaining detailed specification |
 |---|---|---|---|
-| `panel_count` | Integer; unit is number of panels | `500000` | Exact minimum, maximum and UI limit pending |
-| `panel_rating_wp` | Panel rating in Wp | `550` | Exact valid range pending |
-| `land_area_ha` | Land area in hectares | `400` (400 ha = 4,000,000 m² = 4 km²) | Decimal precision and valid range pending |
-| `array_spacing_m` | Array spacing in metres; horizontal distance between equivalent reference points on two adjacent panel rows (row pitch), not the clear physical gap | `5.0` | Valid range pending |
-| `panel_azimuth_deg` | Panel/array azimuth in degrees | `180` | Angle convention and valid range pending |
-| `panel_tilt_deg` | Panel tilt in degrees | `15` | Valid range pending |
-| `farm_layout` | Solar farm layout pattern; closed option list: `rectangular` (standard rectangular layout), `land_fitted` (automatic panel layout within land boundary), `custom` (user determines number and position of layout blocks) | `rectangular` (standard rectangular land area; system automatically generates length and width) | Validation rules and constraints for the closed option list pending |
+| `panel_count` | Integer; unit is number of panels | `500000` | Exact minimum, maximum and UI limit pending; prototype proposal whole number, minimum 1, no fixed maximum before performance testing — `Provisional` |
+| `panel_rating_wp` | Panel rating in Wp | `550` | Owner-accepted range `100–1,000 Wp` (`Approved`); precision, increment and validation details pending/`Provisional` |
+| `land_area_ha` | Land area in hectares | `400` (400 ha = 4,000,000 m² = 4 km²) | Decimal precision and maximum pending; prototype proposal minimum 0.001 ha, maximum later — `Provisional` |
+| `array_spacing_m` | Array spacing in metres; horizontal distance between equivalent reference points on two adjacent panel rows (row pitch), not the clear physical gap | `5.0` | Owner-accepted range `1.0–20.0 m` (`Approved`); precision, increment and validation details pending/`Provisional` |
+| `panel_azimuth_deg` | Panel/array azimuth in degrees | `180` | Angle convention and validation detail pending; prototype proposal integer 0–359° with clockwise-from-north convention — `Provisional` |
+| `panel_tilt_deg` | Panel tilt in degrees | `15` | Validation detail pending; prototype proposal integer 0–90° — `Provisional` |
+| `farm_layout` | Solar farm layout pattern; closed option list: `rectangular` (standard rectangular layout), `land_fitted` (automatic panel layout within land boundary), `custom` (user determines number and position of layout blocks) | `rectangular` (standard rectangular land area; system automatically generates length and width) | Option list is `Approved` closed list; prototype validation rules/constraints and custom/overflow logic remain `Provisional`/`Deferred`/`Requires testing` |
 
 `panel_azimuth_deg` and `panel_tilt_deg` represent different geometric properties and must be specified and validated independently.
 
-The initial defaults are Owner-approved as simplified visual simulator defaults, not engineering specifications or validated real-world solar-farm design parameters. The `farm_layout` option list is approved as a closed list (`rectangular`, `land_fitted`, `custom`). Other technical limits, ranges, precision rules, angle conventions, validation rules and constraints are not defined or invented by this proposal.
+The initial defaults are Owner-approved as simplified visual simulator defaults, not engineering specifications or validated real-world solar-farm design parameters. The `farm_layout` option list is approved as a closed list (`rectangular`, `land_fitted`, `custom`). `docs/phase-02-prototype-first-specification.md` records provisional prototype recommendations for remaining details; they are not Owner-approved specifications except for the explicitly Owner-accepted `panel_rating_wp` and `array_spacing_m` ranges.
 
 ## 3. Proposed deliverables
 
@@ -65,11 +75,11 @@ A versioned, physical/visual-only configuration contract/data model for the seve
 
 ### 3.2 Shared physical/visual validation
 
-Pure shared validation logic for the seven Owner-approved physical/visual fields only. It remains blocked on the detailed field specifications and explicit Owner approval. Validation must reject missing required physical fields, invalid types/non-finite values, out-of-range values, unknown fields and invalid permitted values/enums where applicable, with clear field-level errors.
+Pure shared validation logic for the seven Owner-approved physical/visual fields only. Related implementation begins only after configuration contract, related validation rules, logical panel count integrity and data safety rules are clear, explicit, deterministic and testable per ODR-11 and implementation is authorised; clearly defined, testable, data-integrity-safe `Provisional` validation rules may be used, critical ambiguous rules must not be assumed, and non-critical visual details may remain `Provisional`. Validation must reject missing required physical fields, invalid types/non-finite values, out-of-range values, unknown fields and invalid permitted values/enums where applicable, with clear field-level errors.
 
 ### 3.3 Configuration UI
 
-Configuration UI integration for Owner-approved physical/visual fields only, with read-only metadata/value-only editing/category-field grouping as approved, explicit error/empty/invalid/reset states where applicable, and no financial-model parameter editor. Actual editing/validation remains blocked until the detailed field-specification gate is approved.
+Configuration UI integration for Owner-approved physical/visual fields only, with read-only metadata/value-only editing/category-field grouping as approved, explicit error/empty/invalid/reset states where applicable, and no financial-model parameter editor. Actual editing/validation requires configuration contract, related validation rules, logical panel count integrity and data safety rules clear, explicit, deterministic and testable per ODR-11 plus implementation authorisation; clearly defined/testable/data-integrity-safe `Provisional` validation rules may be used; critical ambiguous rules must not be assumed; non-critical visual details may remain `Provisional`.
 
 ### 3.4 Server-authoritative configuration state
 
@@ -82,6 +92,10 @@ Tests/assert-based self-checks for shared physical/visual contract and validatio
 ### 3.6 Design-only future handoff contract
 
 Documentation/design of the future optional physical/visual handoff contract distinguishing Roblox-originated physical/visual data, optional approved derived values, calculator-owned financial parameters, calculator defaults/user-entered financial inputs, validation/review/explicit confirmation, and contract version/provenance. Receiving data must never automatically execute a financial calculation. This deliverable includes no transport, API, backend, authentication or calculator-side implementation.
+
+### 3.7 Limited 3D visual prototype subset (ODR-10)
+
+The ODR-10 Phase 2 prototype visual scope includes only visual generation from physical/visual configuration, visual panel layout display, camera exploration and regeneration after valid configuration changes. It does not replace Phase 2 contract, validation, server-authoritative state, tests/verification record or handoff design deliverables. Full scalable Phase 3 generation evaluation, chunking/streaming/LOD, stress testing, instance budgets and benchmark report remain Phase 3 work.
 
 ## 4. Explicit exclusions
 
@@ -96,6 +110,7 @@ Phase 2 implementation authorisation does **not** include:
 - Mandatory `derived_visual_capacity_mwp`; it remains optional unless the Owner explicitly approves it as mandatory.
 - Automatic or background data transfer, automatic calculation on receipt, or silent overwrite of calculator assumptions/`capacity_mwp`.
 - Persistence, DataStore, multiplayer or analytics.
+- The remainder of Phase 3 scope beyond the ODR-10 limited prototype visual components (scalable generation evaluation, chunking/streaming/LOD, stress testing and performance benchmark report).
 
 ## 5. Acceptance criteria by deliverable
 
@@ -103,12 +118,12 @@ Phase 2 implementation authorisation does **not** include:
 
 - Defines and versions only the seven Owner-approved physical/visual fields.
 - Contains no 22 financial-model parameters, financial registry snapshot, financial defaults/ranges or financial-parameter validation.
-- Uses the Owner-approved initial defaults in `docs/phase-02-initial-defaults-owner-decision.md` and only Owner-approved field definitions once the detailed specification gate is satisfied; no invented ranges/enums or other defaults.
+- Uses the Owner-approved initial defaults in `docs/phase-02-initial-defaults-owner-decision.md`, Owner-accepted `panel_rating_wp`/`array_spacing_m` ranges and approved closed `farm_layout` list; clear critical contract/validation/integrity/data-safety rules per ODR-11; non-critical visual recommendations remain `Provisional` and are not presented as `Approved`.
 - Internal technical placeholders remain design/data-model scaffolding only and do not automatically create placeholder-only UI.
 
 ### 5.2 Shared physical/visual validation
 
-- Implemented only after the completed seven-field specification receives explicit Owner approval.
+- Implemented only after the configuration contract, related validation rules, logical panel count integrity and data safety rules are clear, explicit, deterministic and testable per ODR-11 and implementation is authorised; clearly defined/testable/data-integrity-safe `Provisional` validation rules may be used; critical ambiguous rules must not be assumed; non-critical visual details may remain `Provisional`.
 - Shared pure validation is used by client feedback and authoritative server validation.
 - Rejects missing required physical fields, invalid type/non-finite values, out-of-range values, unknown fields and invalid permitted values/enums where applicable, with clear field-level errors.
 - Contains no financial-parameter or cross-field financial rules.
@@ -145,9 +160,21 @@ Phase 2 implementation authorisation does **not** include:
 
 ### 5.7 Optional derived visual capacity
 
-- If implemented, uses `derived_visual_capacity_mwp = panel_count × panel_rating_wp / 1,000,000` only after `panel_count`/`panel_rating_wp` definitions are Owner-approved.
+- If implemented, uses `derived_visual_capacity_mwp = panel_count × panel_rating_wp / 1,000,000` only after `panel_count`/`panel_rating_wp` definitions are sufficiently clear (Owner-approved or clearly defined testable prototype rules under ODR-11).
 - Clearly labelled as a derived visual estimate, not a financial assessment result, and distinct from calculator-owned `capacity_mwp`.
-- Remains optional unless the Owner explicitly approves it as mandatory.
+- Remains optional unless the Owner explicitly approves it as mandatory; it is **not** a mandatory prototype acceptance criterion.
+- Never automatically maps to calculator-owned `capacity_mwp`.
+
+### 5.8 Limited 3D visual prototype subset (ODR-10)
+
+- Visual solar-farm generation from physical/visual configuration is available; basic visual panel layout display and camera exploration are available.
+- Valid configuration changes can regenerate the view; invalid changes, invalid custom positions or insufficient capacity reject the new layout, retain last valid configuration/scene and display clear error; no partial layout shown as complete.
+- Logical panel count integrity is mandatory: every successful layout represents all logical panels and never silently reduces `panel_count`; grouped visual representation allowed; no one Roblox object per logical panel required.
+- `rectangular` rejects if all panels cannot fit within boundary; `land_fitted` allows leftover empty only after all logical panels placed else rejects; `custom` distributes evenly with remainder rule and rejects invalid block positions or insufficient total block capacity; these prototype behaviour rules are `Provisional` where not Owner-decided and must be deterministic/testable.
+- The 1:1000 grouping ratio is illustrative only and not a pass/fail criterion; actual visual representation counts and performance outcomes require Studio testing and are reported honestly.
+- `derived_visual_capacity_mwp` remains optional and not a mandatory prototype criterion; never mapped automatically to `capacity_mwp`.
+- No financial calculations occur in Roblox; `derived_visual_capacity_mwp` is optional and never mapped automatically to `capacity_mwp`.
+- Phase 3 scalable generation evaluation, benchmarking and remaining Phase 3 deliverables are not claimed as completed by this prototype subset.
 
 ## 6. Dependencies and Owner approval gates
 
@@ -155,34 +182,41 @@ Phase 2 implementation authorisation does **not** include:
 
 - Accepted Phase 1 baseline (`docs/phase-01-owner-acceptance.md`) with deferred items preserved.
 - Accepted Phase 2 entry decision record and Owner acceptance record (`docs/phase-02-entry-decision-record.md`, `docs/phase-02-entry-owner-acceptance.md`).
-- Owner-approved detailed specifications for all seven physical/visual fields.
+- Recorded Owner decisions ODR-10 (limited Phase 2 prototype visual scope) and ODR-11 (Controlled Prototype-First Field-Specification Gate) in `docs/phase-02-prototype-first-owner-decision.md`.
+- Owner-approved initial defaults, closed `farm_layout` option list and Owner-accepted `panel_rating_wp`/`array_spacing_m` ranges.
+- Clear, explicit, deterministic and testable configuration contract, related validation rules, logical panel count integrity and data safety rules per ODR-11 before related implementation begins; `Provisional` validation rules allowed only if clearly defined/testable/data-integrity safe; critical ambiguous rules not assumed; non-critical visual details may remain `Provisional`.
 - A separate explicit Owner decision authorising Phase 2 implementation (this proposal, after amendment/approval).
 - Owner decision on test execution mechanism/tooling if automated Luau testing requires anything beyond existing approved mechanisms; no unapproved tools/frameworks/dependencies.
 - Roblox Studio manual verification remains Owner-environment dependent.
 
 ### 6.2 Owner approval gates
 
-1. **Field-specification gate (blocking):** Owner approves remaining detailed specifications — exact types where unresolved, units where unresolved, ranges, precision rules, angle conventions, validation rules and constraints — for all seven fields. Owner-approved initial defaults and the closed `farm_layout` option list are already recorded in `docs/phase-02-initial-defaults-owner-decision.md` and do not by themselves satisfy this gate.
-2. **Contract/validation design gate:** final physical/visual configuration contract and validation design are reviewed/finalised.
-3. **Phase 2 implementation authorisation gate (blocking):** separate explicit Owner approval of this proposal or amended scope, deliverables and acceptance criteria.
-4. **Optional derived-capacity gate:** if `derived_visual_capacity_mwp` is implemented, confirm the approved field definitions make it possible and keep it clearly labelled as optional/derived.
+1. **Controlled Prototype-First Gate (ODR-11):** configuration contract, related validation rules, logical panel count integrity and data safety rules must be clear, explicit, deterministic and testable before related implementation begins. Not all visual details need final specification before prototype; non-critical visual details may remain `Provisional`. `Provisional` validation rules may be used if clearly defined, testable and data-integrity safe; critical ambiguous rules must not be implemented on assumptions. `Provisional` means temporary defined rule (not vague/free), is not `Approved`, and remains reviewable after prototype evaluation. Changes to Owner decisions, contract or data integrity require appropriate Owner approval.
+2. **Contract/validation design gate:** physical/visual configuration contract and validation design are reviewed/finalised consistent with the Controlled Prototype-First Gate.
+3. **Phase 2 implementation authorisation gate (blocking):** separate explicit Owner approval of this proposal or amended scope, deliverables and acceptance criteria. ODR-10 and ODR-11 are not implementation authorisation.
+4. **Optional derived-capacity gate:** if `derived_visual_capacity_mwp` is implemented, confirm the approved field definitions make it possible and keep it clearly labelled as optional/derived; it is not a mandatory prototype criterion.
 5. **Any `capacity_mwp` mapping:** excluded and requires separate explicit Owner approval before any work.
 6. **Tooling gate:** any dependency/test framework/tool not already approved requires separate Owner approval.
 
-## 7. Outstanding field specifications
+## 7. Outstanding field specifications and provisional/deferred/testing items
 
-The Owner-approved initial defaults and closed `farm_layout` option list are recorded in `docs/phase-02-initial-defaults-owner-decision.md`. They are defaults/options only and do not approve technical limits or validation rules.
+The Owner-approved initial defaults, closed `farm_layout` option list and Owner-accepted ranges for `panel_rating_wp` (`100–1,000 Wp`) and `array_spacing_m` (`1.0–20.0 m`) are recorded in `docs/phase-02-initial-defaults-owner-decision.md` and `docs/phase-02-prototype-first-specification.md`. They do not approve technical limits or validation rules except where explicitly accepted.
 
-The following remain pending and must not be invented:
+The following remain non-Approved and must not be invented or mislabelled:
 
-- `panel_count`: exact minimum, maximum and UI limit.
-- `panel_rating_wp`: exact valid range.
-- `land_area_ha`: decimal precision and valid range.
-- `array_spacing_m`: valid range.
-- `panel_azimuth_deg`: angle convention and valid range.
-- `panel_tilt_deg`: valid range.
-- `farm_layout`: validation rules and constraints for the approved closed option list (`rectangular`, `land_fitted`, `custom`). Initial default `rectangular` and its standard-rectangular-area definition are recorded; the system automatically generates length and width.
-- Validation rules and any technical constraints not listed as approved.
+| Item | Status / remaining detail |
+|---|---|
+| `panel_count` | `Provisional`: whole number, minimum 1, no fixed maximum before performance testing; exact limits/UI cap not Owner-approved |
+| `panel_rating_wp` | Range `100–1,000 Wp` `Approved`; precision, increment and validation details `Provisional`/`Requires testing` as applicable |
+| `land_area_ha` | `Provisional`: minimum 0.001 ha, maximum later; decimal precision/range not Owner-approved |
+| `array_spacing_m` | Range `1.0–20.0 m` `Approved`; precision, increment and validation details `Provisional`/`Requires testing` as applicable |
+| `panel_azimuth_deg` | `Provisional`: integer 0–359° and clockwise-from-north convention; not Owner-approved |
+| `panel_tilt_deg` | `Provisional`: integer 0–90°; not Owner-approved |
+| `farm_layout` | Closed list `Approved`: `rectangular`, `land_fitted`, `custom`; validation constraints, fit/overflow rules, custom block placement/remainder rules `Provisional`; arbitrary per-block counts/final validation rules `Deferred`; practical max custom blocks/performance limits `Requires testing` |
+| Land aspect ratio 2:1, visual panel dimensions, visual grouping ratio | `Provisional`; 1:1000 grouping is illustrative only, actual representation counts `Requires testing` |
+| Derived visual capacity | Optional; not a mandatory prototype criterion; never automatically mapped to `capacity_mwp` |
+
+Critical configuration contract, related validation, logical panel count integrity and data safety rules must be clear, explicit, deterministic and testable before related implementation begins per ODR-11; non-critical visual details may remain provisional for the prototype. `Provisional` validation rules are temporary defined rules with testable outcomes that do not compromise data integrity and are not `Approved`; they may be used in the prototype, subject to separate implementation authorisation, but do not constitute automatic permission to implement and remain reviewable after prototype review. Final undecided validation rules are `Deferred` and require Owner approval before replacing prototype rules or final acceptance; critical ambiguous rules must not be implemented on assumptions.
 
 ## 8. Owner approval section
 
@@ -195,4 +229,4 @@ The following remain pending and must not be invented:
 - **Authorised implementation start:** TBD
 - **Owner acknowledgement:** TBD
 
-Approval of this proposal, if later granted, would authorise only the approved Phase 2 implementation scope and would not authorise Phase 3 generation, API/backend/authentication/transport, financial calculations in Roblox or any change to the Web Solar Investment Calculator repository.
+Approval of this proposal, if later granted, would authorise only the approved Phase 2 implementation scope (including only the ODR-10 limited prototype visual components) and would not authorise remaining Phase 3 scalable generation/benchmark work, API/backend/authentication/transport, financial calculations in Roblox or any change to the Web Solar Investment Calculator repository.
