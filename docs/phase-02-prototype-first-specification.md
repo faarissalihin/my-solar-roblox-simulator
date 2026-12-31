@@ -1,11 +1,13 @@
 # My Solar Roblox Simulator
 # Phase 2 — Prototype-First Specification
 
-**Document status:** PROPOSED — FOR OWNER REVIEW
+**Document status:** ACCEPTED BY OWNER — 31 December 2026 (`docs/phase-02-specification-owner-acceptance.md`)
 
 **Implementation status:** NOT AUTHORISED
 
-**Governance decisions recorded:** ODR-10 and ODR-11, 31 December 2026 (`docs/phase-02-prototype-first-owner-decision.md`)
+**Phase 2 status:** SPECIFICATION ACCEPTED — IMPLEMENTATION NOT AUTHORISED
+
+**Governance decisions recorded:** ODR-10 and ODR-11, 31 December 2026 (`docs/phase-02-prototype-first-owner-decision.md`); Owner specification acceptance 31 December 2026 (`docs/phase-02-specification-owner-acceptance.md`)
 
 **Date:** 31 December 2026
 
@@ -173,6 +175,77 @@ Detailed visual panel dimensions are a `Provisional` recommendation; the initial
 
 The Owner has approved a closed list of three layout options.
 
+### 6.0 Provisional deterministic geometry and capacity model (`Provisional`)
+
+The following formulas and reference constants are `Provisional` prototype rules, not Owner-approved engineering specifications. They must be deterministic and testable; implementation must not substitute different assumptions without updating this specification.
+
+**Inputs and land geometry**
+
+- `A = land_area_ha × 10,000` (land area in m²).
+- With the `Provisional` 2:1 land aspect ratio: `L = sqrt(2A)` (east-west length) and `W = sqrt(A/2)` (north-south width), in metres.
+- `p_w = 1.0 m` is the `Provisional` **logical column pitch** between slot centres along a row. It is not a physical panel width or panel footprint. Actual visual panel-object dimensions are separate `Provisional` visual details and must not change logical capacity or slot positions.
+- `s = array_spacing_m` is the **logical row pitch** (Owner-accepted range `1.0–20.0 m`, default `5.0 m`). It is the horizontal distance between equivalent reference points on adjacent logical panel rows, not a physical clear gap between panels.
+- `p_w` and `s` alone determine logical slot positions and logical capacity. Roblox visual-object size, visual scale, and grouping ratio must never increase or reduce reported logical capacity or cause the system to report panels that were not placed.
+- Coordinates use one global origin `(0, 0)` at the south-west land corner: `x` along length `[0, L]`, `y` along width `[0, W]`.
+- Grid column `c` and row `r` have logical cell centres `x_c = (c + 0.5) × p_w` and `y_r = (r + 0.5) × s` in global land coordinates.
+- Capacity geometry is computed in logical metres; any visual scale factor is applied afterwards without changing logical dimensions/capacity.
+- For the initial prototype, azimuth/tilt affect visual representation orientation only and do not change the logical cell-capacity formula; coupling orientation to capacity is `Deferred`.
+
+**Exact rational/integer boundary rule (`Provisional`, normative)**
+
+- Configured decimal values (`land_area_ha`, `array_spacing_m`) are converted from their decimal configuration representation to exact rational numbers (for example integer numerator/denominator pairs; `p_w = 1.0 m` is exact). `A = land_area_ha × 10,000` is an exact rational value.
+- For positive exact rational/decimal inputs, define the authoritative integer grid dimensions exactly as:
+  - `C_max = max{ C ∈ Z>=0 : (C × p_w)^2 <= 2A }`
+  - `R_max = max{ R ∈ Z>=0 : (R × s)^2 <= A/2 }`
+- The squared rational/integer comparisons above are the normative method for grid-boundary decisions. Exact rational/integer arithmetic derived from decimal configuration inputs is normative; approximate square roots and floating-point division must not determine grid-boundary acceptance.
+- `cols_max = C_max` and `rows_max = R_max` remain authoritative integer values. Once determined, `c`, `r`, `a_i`, `b_i`, `cols_i`, `rows_i` are integer indices/counts validated before any visual coordinate is derived.
+- Any alternative arithmetic method is conforming only if it is mathematically proven to return exactly the same maximum integer values `C_max` and `R_max` as the normative exact rational/integer inequalities for every valid input. A method that returns a smaller but conservative capacity is non-conforming. An approximate method must refine or verify its result until the exact maximum integer is established; if it cannot establish the exact result, it must not silently substitute a smaller capacity and claim conformity. No positive epsilon, unproven rounding adjustment, conservative undercount or implementation-specific capacity reduction is permitted. Exact rational/integer conformity remains the normative requirement regardless of native numeric support or platform limitations; no particular programming language, library, precision threshold or implementation mechanism is prescribed.
+- Validate every integer slot against integer grid bounds (`0 <= c < cols_max`, `0 <= r < rows_max`; for custom blocks `0 <= a_i`, `0 <= b_i`, `a_i + cols_i <= cols_max`, `b_i + rows_i <= rows_max`) before deriving `x`/`y`. No accepted slot may exceed the integer grid boundaries.
+- `L` and `W` from the square-root formulas may be used for display/visual transforms only; approximate values never determine grid-boundary acceptance. Visual transforms/scaling must not change logical grid capacity.
+- Custom block capacity is defined exclusively as `capacity_i = cols_i × rows_i` using authoritative integer cell counts. The expression `floor(w_i / p_w) × floor(h_i / s)` is only an algebraic equivalence for exact grid-aligned dimensions and is not the authoritative capacity calculation.
+- No arbitrary precision threshold or new maximum land-area value is introduced by this rule; existing Owner-approved defaults/ranges and the provisional `land_area_ha` minimum/maximum status remain unchanged.
+
+**Common deterministic slot-mapping rule (row-major)**
+
+For all layouts, logical panels are assigned to unique logical slots in deterministic **row-major** order: fill columns from left to right within a row, then move to the next row. For a grid region with `C` columns and a local panel index `k = 0, 1, ..., N-1`:
+
+- `c_local = k mod C`
+- `r_local = floor(k / C)`
+- For a region with origin `(x_0, y_0)`, slot centre is `x = x_0 + (c_local + 0.5) × p_w`, `y = y_0 + (r_local + 0.5) × s`; in global coordinates this equals `(c_global + 0.5) × p_w`, `(r_global + 0.5) × s`.
+- Each logical panel receives exactly one unique slot; unused slots remain empty.
+- Panel index-to-slot mapping is stable: regenerating with identical input produces the same mapping and positions.
+
+**Grid capacities**
+
+- `cols_max = C_max` as defined by the exact squared rational/integer boundary rule above.
+- `rows_max = R_max` as defined by the exact squared rational/integer boundary rule above.
+- `grid_capacity = cols_max × rows_max` using authoritative integer counts.
+- If `cols_max < 1` or `rows_max < 1` or `panel_count > grid_capacity`, reject the layout with a clear error; do not truncate `panel_count` or display a partial layout.
+- Any alternative arithmetic method is conforming only if it is mathematically proven to return exactly the same `C_max` and `R_max` as the normative exact inequalities for every valid input; a smaller conservative capacity or implementation-specific reduction is non-conforming. An approximate method must refine or verify until the exact maximum integer is established, and if it cannot establish the exact result it must not claim conformity by returning a smaller capacity.
+
+**Per-layout deterministic rules**
+
+- **`rectangular`:** `cols = min(panel_count, cols_max)`, `rows = ceil(panel_count / cols)`. Require `rows <= rows_max`; otherwise reject. Validate integer column/row indices `0 <= c < cols`, `0 <= r < rows` before deriving coordinates. Place panels row-major in the first `panel_count` cells using `cols` columns and `rows` rows; unused cells in the final row remain empty. Using `cols_max` columns produces a wide, shallow rectangular arrangement for the default 500,000 panels (for example 2,828 columns × 177 rows at default inputs); this shape is `Provisional` and will be evaluated visually through the prototype. Any alternative balanced row/column shape is `Deferred`.
+- **`land_fitted`:** use `cols = cols_max`, `rows = rows_max`, and capacity `grid_capacity`. Reject if `panel_count > grid_capacity`. Validate integer indices `0 <= c < cols_max`, `0 <= r < rows_max`. Place panels row-major in the first `panel_count` cells of the full grid; unused cells may remain empty only after all logical panels are placed.
+- **`custom`:** `B` must be a positive integer (`B >= 1`); reject `B <= 0` or non-integer `B`. Block indices follow the submitted block-list order (`i = 0 ... B-1`). In the current active in-memory configuration within the current Roblox session, regeneration with the same configuration preserves that submitted block order and deterministic remainder allocation (`Provisional` prototype behavior). Changing `B` creates a new submitted block list and a new deterministic allocation; previous block indices are not implicitly retained. UI close/reopen when in-memory state is lost, configuration reload semantics, persistence across Roblox application sessions, and DataStore or any other persistence mechanism are `Deferred`/outside Phase 2 prototype scope and are not implied as supported. Each block `i` is an axis-aligned rectangle `[x_i, x_i + w_i] × [y_i, y_i + h_i]` fully inside `[0, L] × [0, W]`. Blocks must be aligned to the single global logical grid: `x_i = a_i × p_w`, `w_i = cols_i × p_w`, `y_i = b_i × s`, `h_i = rows_i × s` for non-negative integers `a_i`, `b_i` and positive integers `cols_i >= 1`, `rows_i >= 1`, with `a_i + cols_i <= cols_max` and `b_i + rows_i <= rows_max`. Non-grid-aligned blocks reject. Every block, including a zero-assigned block, must pass coordinate, dimension, alignment and boundary validation. Blocks occupy integer cell ranges `{a_i .. a_i + cols_i - 1} × {b_i .. b_i + rows_i - 1}`; cell ranges must be disjoint. Adjacent blocks may touch on a boundary (for example `a_j = a_i + cols_i` or `b_j = b_i + rows_i`) but must not share any cell. Because all blocks share the global lattice, slots across block boundaries keep the same `p_w`/`s` pitch; no off-grid shift or overlapping slot is allowed. Custom block capacity is exclusively `capacity_i = cols_i × rows_i` using authoritative integer cell counts; `floor(w_i / p_w) × floor(h_i / s)` is only an algebraic equivalence for exact grid-aligned dimensions, not the authoritative calculation. Total capacity is `Σ capacity_i`. Distribution uses the existing formula: `base = floor(panel_count / B)`, `r = panel_count mod B`; assign `base + 1` logical panels to each of the first `r` blocks in ascending block-index order and `base` to remaining blocks. `B > panel_count` is permitted provisionally; zero-assigned blocks remain valid empty blocks if geometry is valid and do not contribute to logical panel count. Require every block's assigned count `<= capacity_i`; otherwise reject. Validate integer indices before coordinate derivation; within each block, `k_i = 0 .. assigned_i - 1` maps row-major in the block's own `cols_i` columns: `c_local = k_i mod cols_i`, `r_local = floor(k_i / cols_i)`, with integer indices `0 <= a_i + c_local < cols_max`, `0 <= b_i + r_local < rows_max`; global slot centre `x = (a_i + c_local + 0.5) × p_w`, `y = (b_i + r_local + 0.5) × s`. Arbitrary per-block panel counts remain `Deferred`.
+
+**Permitted equivalence of `rectangular` and `land_fitted` (Owner-confirmed `Provisional` behavior)**
+
+The Owner agrees that in the initial prototype, `rectangular` and `land_fitted` may produce identical panel arrangements when both operate on rectangular land:
+
+- Identical panel slot coordinates are permitted; neither layout is required to produce visually different coordinates.
+- Each layout retains its distinct semantic purpose (`rectangular`: standard rectangular layout; `land_fitted`: automatic layout fitted within land boundary) even when their slot-generation output coincides for rectangular land.
+- Identical inputs and the same rectangular land grid must produce deterministic mappings; no alternative algorithm may be invented merely to force different visual output.
+- This is recorded as a `Provisional` prototype behavior; it does not amend ODR-10, ODR-11 or any prior Owner-approved decision.
+
+**Common rejection and integrity behaviour**
+
+- Invalid/out-of-bounds/non-grid-aligned/overlapping-cell blocks, `B <= 0` or non-integer `B`, insufficient per-block or total capacity, non-positive dimensions or invalid inputs reject the new layout with a clear message.
+- The last valid configuration/scene is retained; no partial layout is presented as complete.
+- All logical panels are represented exactly once in a successful layout; zero-assigned blocks contain no logical panels; visual grouping may reduce Roblox instance count but must not change logical capacity or `panel_count`.
+- `p_w` and `s` are logical pitches, not physical visual object dimensions; changing visual Roblox object size/scale or grouping ratio must not alter logical slot positions, logical capacity or reported `panel_count`.
+- All boundary decisions use the normative exact rational/integer squared inequalities above, or an alternative method proven to return exactly the same maximum integers `C_max` and `R_max`; no hidden rounding, conservative undercount, unproven rounding adjustment or silent clamping is allowed.
+
 ### 6.1 `rectangular`
 
 The default layout.
@@ -181,7 +254,8 @@ The default layout.
 - Uses the rectangular land boundary.
 - Distributes visual panel representations in an orderly pattern.
 - Uses the configured spacing and panel orientation.
-- Required layout footprint is compared with the available land boundary. If all configured logical panels cannot fit, the layout must be rejected with a clear warning/message rather than silently truncating `panel_count` or displaying a partial layout; the last valid configuration/scene is retained. This rejection behaviour is a `Provisional` prototype rule; exact overflow diagnostics/visual scaling remain `Provisional` and any performance impact is `Requires testing`.
+- Capacity and placement follow the deterministic rules in §6.0. If all configured logical panels cannot fit, the layout must be rejected with a clear warning/message rather than silently truncating `panel_count` or displaying a partial layout; the last valid configuration/scene is retained. This rejection behaviour is a `Provisional` prototype rule; exact overflow diagnostics/visual scaling remain `Provisional` and any performance impact is `Requires testing`.
+- `rectangular` retains its semantic purpose as the default standard rectangular arrangement; on rectangular land its slot coordinates may coincide with `land_fitted` (Owner-confirmed `Provisional` behavior, §6.0).
 
 ### 6.2 `land_fitted`
 
@@ -193,9 +267,9 @@ Temporary (`Provisional`) implementation recommendations:
 - Generate rows and columns automatically.
 - Keep all visual representations inside the land boundary.
 - Do not use complex terrain, slope or elevation calculations.
-- Leftover space may remain empty only after all logical panels have been successfully placed. If the land cannot fit all logical panels, reject the layout with a clear message and retain the last valid scene; do not display a partial layout as complete.
+- Capacity and placement follow the deterministic full-grid rules in §6.0. Leftover space may remain empty only after all logical panels have been successfully placed. If the land cannot fit all logical panels, reject the layout with a clear message and retain the last valid scene; do not display a partial layout as complete.
 
-The initial implementation may use a simple grid-based fitting algorithm with defined, testable behaviour. This algorithm remains `Provisional`; it does not need sophisticated land optimisation.
+The initial implementation uses the simple grid-based fitting algorithm in §6.0 with defined, testable behaviour. This algorithm remains `Provisional`; it does not need sophisticated land optimisation. `land_fitted` retains its semantic purpose as automatic boundary-fitted layout; on rectangular land its slot coordinates may coincide with `rectangular` (Owner-confirmed `Provisional` behavior, §6.0).
 
 ### 6.3 `custom`
 
@@ -203,18 +277,21 @@ Allows the user to specify multiple layout blocks using simple UI controls.
 
 Temporary (`Provisional`) implementation recommendations:
 
-- The user selects the number of blocks.
-- The user selects the position of each block through simple controls.
+- The user selects a positive integer number of blocks `B >= 1`; reject `B <= 0` or non-integer `B`.
+- Block indices follow the submitted block-list order (`0 ... B-1`). Within the current active in-memory configuration of the current Roblox session, regenerating with the same configuration preserves that order and deterministic remainder allocation (`Provisional` prototype behavior). Changing `B` creates a new submitted block list and a new deterministic allocation; previous block indices are not implicitly retained.
+- UI close/reopen when in-memory state is lost, configuration reload semantics, persistence across Roblox application sessions, and DataStore or any other persistence mechanism are `Deferred`/outside Phase 2 prototype scope; no such persistence or reload support is implied.
+- The user selects the position and size of each block through simple controls, subject to the global-grid alignment rules in §6.0.
 - The system distributes the logical panel count evenly between blocks.
-- For `N` logical panels across `B` blocks, each block receives `floor(N / B)` logical panels. The remainder `N mod B` is assigned one panel at a time to the first `r` blocks in block-index order, for the initial prototype.
+- For `N` logical panels across `B` blocks, each block receives `floor(N / B)` logical panels. The remainder `N mod B` is assigned one panel at a time to the first `r` blocks in ascending block-index order, for the initial prototype.
 - Blocks may therefore differ by at most one logical panel under this provisional even-distribution rule. Arbitrary per-block custom counts are `Deferred`.
-- Block size/placement controls and block sizing rules remain `Provisional`, but must define a deterministic, testable block capacity.
-- Total block capacity must accommodate all distributed logical panels. If block positions are invalid or total capacity is insufficient for all logical panels, reject the layout with a clear message and retain the last valid scene; do not silently reduce or drop logical panels.
+- `B > panel_count` is permitted provisionally; zero-assigned blocks remain valid empty blocks if their coordinate, dimension, alignment and boundary validation passes, and do not contribute to logical panel count. All logical panels must still be represented exactly once.
+- Block size/placement controls and block sizing rules remain `Provisional`, but authoritative block capacity is `capacity_i = cols_i × rows_i` using the integer cell counts from §6.0; the floor expression is only an algebraic equivalence for exact grid-aligned dimensions.
+- Total and per-block capacity must accommodate all distributed logical panels using §6.0. If block positions are invalid or total/per-block capacity is insufficient for all logical panels, reject the layout with a clear message and retain the last valid scene; do not silently reduce or drop logical panels.
 - Shared panel spacing and orientation apply across the layout.
 
 Example:
 
-For 500,000 logical panels across 10 blocks:
+For 500,000 logical panels across 10 blocks, assuming every block has `capacity_i >= 50,000` (otherwise the layout is rejected under §6.0):
 
 \[
 500,000 \div 10 = 50,000
@@ -228,11 +305,11 @@ The remainder distribution rule is `Provisional` and may be refined after Owner 
 
 For the initial prototype (`Provisional` validation constraints):
 
-- Blocks must remain within the land boundary.
-- Blocks must not overlap.
+- Blocks must remain within the land boundary and align to the global logical grid.
+- Blocks must not overlap cells; touching boundaries with disjoint cell ranges is allowed.
 - Invalid positions should produce a clear message.
 - The system should reject an invalid arrangement rather than silently changing the user's intended positions.
-- If total block capacity cannot accommodate all logical panels, reject the layout and retain the last valid scene; never present a partial or silently reduced layout as complete.
+- If per-block or total block capacity cannot accommodate all logical panels, reject the layout and retain the last valid scene; never present a partial or silently reduced layout as complete.
 - Invalid changes or failed generation must retain the last valid configuration/scene and display a clear error (existing NFR-007 requirement).
 
 A sophisticated automatic block-packing algorithm is not required.
@@ -349,10 +426,11 @@ The initial prototype can be presented to the Owner for review when:
 
 1. The seven configuration fields are available.
 2. The accepted initial defaults are loaded correctly.
-3. The three `farm_layout` options can be selected and each demonstrates its defined behaviour:
-   - `rectangular` rejects layouts where all configured panels cannot fit within the land boundary.
-   - `land_fitted` places all logical panels inside the boundary; leftover space remains empty only after all panels are placed, otherwise the layout is rejected.
-   - `custom` distributes panels evenly with remainder rule, rejects invalid block positions and rejects insufficient total block capacity.
+3. The three `farm_layout` options can be selected and each demonstrates its defined deterministic behaviour under §6.0:
+   - `rectangular` applies `cols = min(panel_count, cols_max)`, `rows = ceil(panel_count / cols)` and rejects if `rows > rows_max` or `cols_max < 1 OR rows_max < 1`.
+   - `land_fitted` uses full `cols_max × rows_max` grid, rejects if `panel_count > grid_capacity`, and leaves leftover cells empty only after all panels are placed.
+   - `rectangular` and `land_fitted` may produce identical slot coordinates on rectangular land (`Provisional` Owner-confirmed equivalence); each still retains its own semantic purpose and deterministic mapping requirement.
+   - `custom` applies even/remainder distribution in submitted block-list order, the single global grid alignment/coordinate rules in §6.0 (axis-aligned integer cell ranges; touching boundaries allowed only with disjoint cell ranges), rejects `B <= 0`/non-integer `B`, non-grid-aligned/out-of-bounds/overlapping-cell blocks, rejects zero available capacity for a non-zero assigned block, rejects any block where assigned count exceeds authoritative `capacity_i = cols_i × rows_i`, and rejects insufficient per-block or total capacity; zero-assigned blocks are permitted as valid empty blocks if their geometry passes validation and do not contribute to logical panel count.
 4. The system can generate a visible solar-farm arrangement.
 5. The Owner can explore the generated environment.
 6. Changing configuration values produces an observable change where applicable.
@@ -363,6 +441,8 @@ The initial prototype can be presented to the Owner for review when:
 11. Invalid configuration changes, invalid block positions or failed/insufficient-capacity generation reject the new layout, retain the last valid configuration/scene and display a clear error; no partial layout is displayed as complete.
 12. `derived_visual_capacity_mwp` is not required for acceptance; if implemented it is clearly labelled as a derived visual estimate and never mapped automatically to calculator `capacity_mwp`.
 13. Prototype validation rules that are `Provisional` have clearly defined, deterministic and testable outcomes and do not compromise logical panel count integrity or data safety; critical ambiguous rules are not implemented on assumptions.
+14. Logical slot selection follows the row-major mapping in §6.0; each logical panel has one unique slot, unused slots remain empty, and identical inputs regenerate the same panel-index-to-slot mapping. Grid-boundary decisions use the normative exact rational/integer squared inequalities, or an alternative arithmetic method mathematically proven to return exactly the same maximum `C_max` and `R_max` for every valid input (a smaller conservative capacity is non-conforming; approximate methods must refine or verify until the exact maximum integer is established); `cols_max`, `rows_max`, `cols_i`, `rows_i` are authoritative integers and custom capacity is exclusively `cols_i × rows_i`. `p_w` and `s` are logical pitches only; changing visual Roblox object size/scale or grouping ratio does not change logical capacity or reported `panel_count`. Current-session active-configuration block order is preserved; UI close/reopen/reload/cross-session persistence remains `Deferred`/outside Phase 2 scope.
+15. `rectangular` shape using `cols_max` (wide/shallow at default inputs) remains `Provisional` for visual review; any alternative balanced shape is not implemented as Approved.
 
 The Owner's visual review will determine whether further refinement is necessary.
 
@@ -383,7 +463,13 @@ The following matters remain non-Approved:
 |---|---|
 | Exact land aspect ratio (including the 2:1 recommendation) | `Provisional` |
 | Detailed visual panel dimensions | `Provisional` |
-| Initial layout-generation algorithms (`rectangular` fit, `land_fitted`, `custom` remainder/placement rules) | `Provisional` |
+| Initial layout-generation algorithms (`rectangular` full-width row-major shape, `land_fitted`, `custom` global-grid alignment/row-major placement/remainder rules) | `Provisional` |
+| Permitted identical slot coordinates for `rectangular` and `land_fitted` on rectangular land (distinct semantic purposes retained) | `Provisional` (Owner-confirmed prototype behavior) |
+| Orientation-to-capacity coupling | `Deferred` |
+| Custom block input validation rules (positive integer `B`, submitted-list order, zero-assigned empty blocks) | `Provisional` |
+| Current-session in-memory custom block order preservation and deterministic regeneration | `Provisional` |
+| UI close/reopen with lost in-memory state, configuration reload semantics, cross-session persistence, DataStore or other persistence mechanism | `Deferred` / outside Phase 2 prototype scope |
+| Alternative balanced `rectangular` row/column shape | `Deferred` |
 | Exact visual grouping ratio (1:1000 is illustrative only) | `Provisional` |
 | Arbitrary per-block custom panel counts | `Deferred` |
 | Final input precision and validation rules | `Deferred` (prototype rules are `Provisional` only if clearly defined, deterministic, testable and data-integrity safe) |
@@ -409,16 +495,17 @@ Recorded Owner governance decisions (31 December 2026):
 - **ODR-10 — Phase 2 Prototype Visual Scope Amendment** (`docs/phase-02-prototype-first-owner-decision.md`): limited 3D visual prototype components included in Phase 2; remaining Phase 3 work retained.
 - **ODR-11 — Controlled Prototype-First Field-Specification Gate** (`docs/phase-02-prototype-first-owner-decision.md`): critical contract/validation/integrity/data-safety rules clear; non-critical visual details may remain provisional; provisional is not approved; Owner decisions/contract/integrity changes require approval; Owner control over scope and implementation retained.
 
-The project remains:
+The Project Owner accepted this specification on 31 December 2026 (`docs/phase-02-specification-owner-acceptance.md`). Specification acceptance does not reclassify `Provisional`, `Deferred` or `Requires testing` items as `Approved` and does not authorise implementation.
 
-**Phase 2: PROPOSED — NOT AUTHORISED**
+The project status is:
+
+**Phase 2: SPECIFICATION ACCEPTED — IMPLEMENTATION NOT AUTHORISED**
 
 The next governance steps are:
 
-1. Owner reviews and accepts or amends this specification.
-2. Any material scope or product-boundary changes are recorded.
-3. A separate explicit implementation authorisation is obtained.
-4. Only then may the approved Phase 2 implementation begin.
+1. Any material scope or product-boundary changes are recorded and require Owner approval.
+2. A separate explicit implementation authorisation is obtained.
+3. Only then may the approved Phase 2 implementation begin.
 
 No changes to `main`, no unapproved calculator changes and no unapproved integration work are implied by this document.
 

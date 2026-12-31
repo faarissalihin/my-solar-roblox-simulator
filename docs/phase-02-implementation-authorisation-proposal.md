@@ -1,6 +1,6 @@
 # Phase 2 Implementation Authorisation Proposal
 
-> **Status: DRAFT — NOT AUTHORISED.** This proposal does not authorise Phase 2 implementation. Phase 2 remains **PROPOSED — NOT AUTHORISED** until a separate explicit Project Owner approval is recorded.
+> **Status: DRAFT — NOT AUTHORISED.** This proposal does not authorise Phase 2 implementation. The Phase 2 specification is accepted by the Owner (`docs/phase-02-specification-owner-acceptance.md`), but Phase 2 remains **SPECIFICATION ACCEPTED — IMPLEMENTATION NOT AUTHORISED** until a separate explicit Project Owner implementation authorisation is recorded.
 
 ## Identification
 
@@ -13,7 +13,8 @@
   - `docs/phase-02-entry-decision-record.md` (entry decisions, 31 December 2026)
   - `docs/phase-02-entry-owner-acceptance.md` (Owner acceptance of the entry decision record, 31 December 2026)
   - `docs/phase-02-initial-defaults-owner-decision.md` (Owner-approved initial defaults, 31 December 2026)
-  - `docs/phase-02-prototype-first-specification.md` (Prototype-First Specification, PROPOSED — FOR OWNER REVIEW, 31 December 2026)
+  - `docs/phase-02-prototype-first-specification.md` (Prototype-First Specification, ACCEPTED BY OWNER, 31 December 2026)
+  - `docs/phase-02-specification-owner-acceptance.md` (Owner acceptance of the Phase 2 specification, 31 December 2026)
   - `docs/phase-02-prototype-first-owner-decision.md` (ODR-10 Phase 2 Prototype Visual Scope Amendment and ODR-11 Controlled Prototype-First Field-Specification Gate, 31 December 2026)
   - `docs/scope-impact-report-roblox-calculator-separation.md` (30 December 2026 scope decision, with successor note)
 - **Proposal status:** DRAFT — NOT AUTHORISED
@@ -27,7 +28,7 @@
 
 Establish a lightweight standalone Roblox **physical/visual configuration** foundation for the seven approved physical/visual fields: a versioned configuration contract, shared physical/visual validation, configuration UI integration, server-authoritative physical/visual configuration state, tests/verification, a **design-only** future handoff contract, and the ODR-10 limited 3D visual prototype subset (visual solar-farm generation from physical configuration, visual panel layout display, camera exploration and regeneration after valid configuration changes).
 
-The Prototype-First Specification (`docs/phase-02-prototype-first-specification.md`, PROPOSED — FOR OWNER REVIEW) uses Owner-approved decisions/defaults plus provisional recommendations where decisions remain outstanding. It uses only `Approved`, `Provisional`, `Deferred` and `Requires testing`. Only Owner-approved items are treated as accepted; provisional recommendations are not approved specifications.
+The Prototype-First Specification (`docs/phase-02-prototype-first-specification.md`, ACCEPTED BY OWNER 31 December 2026) uses Owner-approved decisions/defaults plus provisional recommendations where decisions remain outstanding. It uses only `Approved`, `Provisional`, `Deferred` and `Requires testing`. Only Owner-approved items are treated as accepted; provisional recommendations are not approved specifications.
 
 ODR-10 includes only the listed visual prototype components in Phase 2; it does not transfer the whole Phase 3 scope. Phase 3 retains scalable generation architecture evaluation, grouped representation refinement, chunking/streaming/LOD, performance profiling/benchmarks, stress testing, instance budgets and the benchmark report. Existing Phase 2 configuration contract, validation, server-authoritative state, tests/verification record and handoff contract deliverables remain required and are not replaced by the prototype visual subset.
 
@@ -170,7 +171,7 @@ Phase 2 implementation authorisation does **not** include:
 - Visual solar-farm generation from physical/visual configuration is available; basic visual panel layout display and camera exploration are available.
 - Valid configuration changes can regenerate the view; invalid changes, invalid custom positions or insufficient capacity reject the new layout, retain last valid configuration/scene and display clear error; no partial layout shown as complete.
 - Logical panel count integrity is mandatory: every successful layout represents all logical panels and never silently reduces `panel_count`; grouped visual representation allowed; no one Roblox object per logical panel required.
-- `rectangular` rejects if all panels cannot fit within boundary; `land_fitted` allows leftover empty only after all logical panels placed else rejects; `custom` distributes evenly with remainder rule and rejects invalid block positions or insufficient total block capacity; these prototype behaviour rules are `Provisional` where not Owner-decided and must be deterministic/testable.
+- Deterministic `Provisional` geometry/capacity model in `docs/phase-02-prototype-first-specification.md` §6.0 is used: `A = land_area_ha × 10,000`, 2:1 land `L = sqrt(2A)`, `W = sqrt(A/2)` for display/visual transforms; normative exact rational/integer grid-boundary definitions `C_max = max{C∈Z>=0:(C×p_w)^2 <= 2A}` and `R_max = max{R∈Z>=0:(R×s)^2 <= A/2}` using exact decimal/rational inputs (approximate sqrt/floating division must not determine acceptance; any alternative arithmetic method conforming only if mathematically proven to return exactly the same `C_max`/`R_max` as the normative exact inequalities for every valid input (smaller conservative capacity non-conforming; approximate methods must refine/verify to exact maximum; no conservative undercount or implementation-specific reduction); no positive epsilon); logical column pitch `p_w = 1.0 m` (not physical panel width), logical row pitch `s = array_spacing_m`; authoritative integer `cols_max`/`rows_max`; integer indices validated before deriving visual coordinates; `rectangular` uses `cols=min(panel_count, cols_max)`, `rows=ceil(panel_count/cols)` and rejects overflow (`cols_max < 1 or rows_max < 1`); `land_fitted` uses full `cols_max × rows_max` grid and rejects `panel_count > grid_capacity`; `rectangular` and `land_fitted` may produce identical slot coordinates on rectangular land (Owner-confirmed `Provisional` behavior; distinct semantic purposes retained; no artificial visual difference required); `custom` requires positive integer `B >= 1` and submitted block-list order, uses single global grid-aligned integer cell blocks (`a_i,b_i,cols_i,rows_i`), disjoint cell ranges (touching boundaries allowed), authoritative `capacity_i = cols_i × rows_i` only (floor expression only algebraic equivalence), even/remainder distribution in ascending block-index order, `B > panel_count` permitted provisionally with valid zero-assigned empty blocks, rejects non-grid-aligned/overlapping-cell/invalid blocks or insufficient per-block/total capacity; current-session active in-memory configuration preserves block order on regeneration (`Provisional`), changing `B` creates new submitted list/allocation with prior indices not implicitly retained; UI close/reopen with lost in-memory state, configuration reload semantics, cross-session persistence and DataStore/other persistence mechanism are `Deferred`/outside Phase 2 prototype scope. Panels map to unique slots row-major deterministically (`c = k mod cols`, `r = floor(k/cols)`), unused slots empty, identical inputs regenerate identical mapping; visual Roblox object size/scale/grouping ratio must not alter logical capacity/slot positions/`panel_count`. These geometry/rejection rules are `Provisional` where not Owner-decided and must be deterministic/testable; logical panel count integrity is mandatory; `rectangular` wide/shallow shape using `cols_max` remains `Provisional` for visual review.
 - The 1:1000 grouping ratio is illustrative only and not a pass/fail criterion; actual visual representation counts and performance outcomes require Studio testing and are reported honestly.
 - `derived_visual_capacity_mwp` remains optional and not a mandatory prototype criterion; never mapped automatically to `capacity_mwp`.
 - No financial calculations occur in Roblox; `derived_visual_capacity_mwp` is optional and never mapped automatically to `capacity_mwp`.
@@ -212,7 +213,7 @@ The following remain non-Approved and must not be invented or mislabelled:
 | `array_spacing_m` | Range `1.0–20.0 m` `Approved`; precision, increment and validation details `Provisional`/`Requires testing` as applicable |
 | `panel_azimuth_deg` | `Provisional`: integer 0–359° and clockwise-from-north convention; not Owner-approved |
 | `panel_tilt_deg` | `Provisional`: integer 0–90°; not Owner-approved |
-| `farm_layout` | Closed list `Approved`: `rectangular`, `land_fitted`, `custom`; validation constraints, fit/overflow rules, custom block placement/remainder rules `Provisional`; arbitrary per-block counts/final validation rules `Deferred`; practical max custom blocks/performance limits `Requires testing` |
+| `farm_layout` | Closed list `Approved`: `rectangular`, `land_fitted`, `custom`; validation constraints, exact rational/integer grid-boundary rule, fit/overflow rules, custom block placement/order/remainder rules and current-session in-memory order preservation `Provisional`; arbitrary per-block counts/final validation rules/UI close-reopen-reload semantics/cross-session persistence/DataStore `Deferred` (persistence outside Phase 2 prototype); practical max custom blocks/performance limits `Requires testing` |
 | Land aspect ratio 2:1, visual panel dimensions, visual grouping ratio | `Provisional`; 1:1000 grouping is illustrative only, actual representation counts `Requires testing` |
 | Derived visual capacity | Optional; not a mandatory prototype criterion; never automatically mapped to `capacity_mwp` |
 
@@ -220,9 +221,9 @@ Critical configuration contract, related validation, logical panel count integri
 
 ## 8. Owner approval section
 
-> **This section is deliberately blank/pending. This proposal is DRAFT — NOT AUTHORISED until the Project Owner records an explicit decision here or in a separate dated Owner decision record.**
+> **This section is deliberately blank/pending. The Phase 2 specification is accepted (`docs/phase-02-specification-owner-acceptance.md`); this implementation proposal remains DRAFT — NOT AUTHORISED until the Project Owner records an explicit implementation-authorisation decision here or in a separate dated Owner decision record.**
 
-- **Owner decision:** Pending — not approved
+- **Owner implementation-authorisation decision:** Pending — not approved
 - **Decision date:** TBD
 - **Approved scope / amendments:** TBD
 - **Conditions / required changes before implementation:** TBD
