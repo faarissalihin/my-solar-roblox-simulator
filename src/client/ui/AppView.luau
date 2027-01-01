@@ -41,7 +41,7 @@ function AppView.new(): any
 	Components.createLabel(
 		header,
 		"PhaseLabel",
-		Contract.PHASE_LABEL .. " — Luau UI shell (placeholder)",
+		"Phase 2 — Physical Configuration",
 		UDim2.fromOffset(24, 40),
 		UDim2.new(0.85, 0, 0, 22),
 		{ textSize = 14, color = Theme.TextSecondary }
@@ -83,15 +83,17 @@ function AppView.new(): any
 	local statusLabel = Components.createLabel(
 		footer,
 		"StatusMessage",
-		Contract.Placeholder.ReadyMessage,
+		"Loading configuration...",
 		UDim2.fromOffset(264, 10),
 		UDim2.new(1, -288, 0, 52),
 		{ textSize = 14, color = Theme.TextSecondary, wrapped = true }
 	)
 
+	local configurationScreen = ConfigurationScreen.create(content)
+	local visualisationScreen = VisualisationScreen.create(content)
 	local screenFrames: { [string]: Frame } = {}
-	screenFrames[Contract.Screens.Configuration] = ConfigurationScreen.create(content)
-	screenFrames[Contract.Screens.Visualisation] = VisualisationScreen.create(content)
+	screenFrames[Contract.Screens.Configuration] = configurationScreen.frame
+	screenFrames[Contract.Screens.Visualisation] = visualisationScreen.frame
 	screenFrames[Contract.Screens.Results] = PlaceholderScreen.create(content, {
 		title = "Results",
 		message = Contract.Placeholder.ResultsNote,
@@ -106,6 +108,8 @@ function AppView.new(): any
 	local handlers: Handlers = {}
 	local view: any = {
 		_screenFrames = screenFrames,
+		_configurationScreen = configurationScreen,
+		_visualisationScreen = visualisationScreen,
 		_navButtons = navButtons,
 		_generateButton = generateButton,
 		_statusLabel = statusLabel,
@@ -127,8 +131,37 @@ function AppView.new(): any
 		end
 	end
 
-	function view.setStatusMessage(message: string): ()
+	function view.setStatusMessage(message: string, isError: boolean?): ()
 		view._statusLabel.Text = message
+		view._statusLabel.TextColor3 = if isError then Color3.fromRGB(255, 120, 120) else Theme.TextSecondary
+	end
+
+	function view.setConfigurationHandlers(newHandlers: any): ()
+		view._configurationScreen.setHandlers(newHandlers)
+	end
+
+	function view.setConfigurationState(config: { [string]: any }): ()
+		view._configurationScreen.setState(config)
+	end
+
+	function view.setConfigurationLoading(isLoading: boolean): ()
+		view._configurationScreen.setLoading(isLoading)
+	end
+
+	function view.setConfigurationErrors(errors: { any }?): ()
+		view._configurationScreen.setErrors(errors)
+	end
+
+	function view.clearConfigurationErrors(): ()
+		view._configurationScreen.clearErrors()
+	end
+
+	function view.setVisualisationFarm(model: Instance, metadata: any): ()
+		view._visualisationScreen.setFarm(model, metadata)
+	end
+
+	function view.clearVisualisationFarm(): ()
+		view._visualisationScreen.clearFarm()
 	end
 
 	for screenId, button in pairs(view._navButtons) do
