@@ -29,23 +29,36 @@ local function getPart(model: Model, name: string, label: string): Part
 	return part :: Part
 end
 
-local function summarizeSections(model: Model, label: string): (number, number)
-	local sectionCount = 0
-	local representedCells = 0
+local function summarizeModules(
+	model: Model,
+	spacingM: number,
+	namePattern: string,
+	label: string
+): (number, number)
+	local moduleWidthFactor = FarmBuilder.VisualScale * LayoutMath.ColumnPitchM * (1 - FarmBuilder.VisualModuleGapRatio)
+	local bandDepthFactor = FarmBuilder.VisualScale * spacingM * (1 - FarmBuilder.VisualBandGapRatio)
+	local moduleCount = 0
+	local representedPanels = 0
 	for _, descendant in ipairs(model:GetDescendants()) do
-		if descendant:IsA("Part") and string.match(descendant.Name, "_Section_%d+$") ~= nil then
+		if descendant:IsA("Part") and string.match(descendant.Name, namePattern) ~= nil then
 			local part = descendant :: Part
-			local widthLogic = part.Size.X / FarmBuilder.VisualScale
-			local cells = math.floor((widthLogic + FarmBuilder.VisualSegmentGapM) / LayoutMath.ColumnPitchM + 0.5)
-			assert(cells >= 1, label .. ": section must represent at least one logical cell")
-			sectionCount += 1
-			representedCells += cells
+			local cells = math.floor(part.Size.X / moduleWidthFactor + 0.5)
+			local rows = math.floor(part.Size.Z / bandDepthFactor + 0.5)
+			assert(cells >= 1 and rows >= 1, label .. ": module must represent at least one logical cell")
+			moduleCount += 1
+			representedPanels += cells * rows
 		end
 	end
-	return sectionCount, representedCells
+	return moduleCount, representedPanels
 end
 
-local function assertGenerated(result: any, expectedLayout: string, expectedPanels: number, label: string): any
+local function assertGenerated(
+	result: any,
+	expectedLayout: string,
+	expectedPanels: number,
+	spacingM: number,
+	label: string
+): any
 	assert(result.isValid == true, label .. ": expected valid farm generation")
 	assert(result.model ~= nil, label .. ": missing model")
 	assert(result.metadata ~= nil, label .. ": missing metadata")
@@ -57,90 +70,91 @@ local function assertGenerated(result: any, expectedLayout: string, expectedPane
 	assert(result.metadata.instanceCount == result.metadata.visualRepresentationCount + 2, label .. ": unexpected model contents")
 	assert(result.model:FindFirstChild("LandBoundary") ~= nil, label .. ": missing land boundary")
 
-	local sectionCount, representedCells = summarizeSections(result.model, label)
-	assert(sectionCount == result.metadata.visualRepresentationCount, label .. ": visual representation count mismatch")
-	assert(representedCells == expectedPanels, label .. ": visual sections must represent all logical panels")
+	local moduleCount, representedPanels = summarizeModules(result.model, spacingM, "_Module_%d+$", label)
+	assert(moduleCount == result.metadata.visualRepresentationCount, label .. ": visual representation count mismatch")
+	assert(representedPanels == expectedPanels, label .. ": visual modules must represent all logical panels")
 	return result.metadata
 end
 
 function FarmBuilderSelfCheck.run(): boolean
 	local scale = FarmBuilder.VisualScale
 
-	-- Default farm: grouped sections preserve 500,000 logical panels while keeping Part count bounded.
+	-- Default farm: bounded module grid preserves 500,000 logical panels.
 	local defaultConfig = copyDefaults()
 	local defaultResult = FarmBuilder.build(defaultConfig)
-	local defaultMetadata = assertGenerated(defaultResult, "rectangular", 500000, "default farm")
-	assert(defaultMetadata.visualRepresentationCount == 177 * FarmBuilder.MaxRowSections, "default rectangular farm section count")
-	assert(defaultMetadata.instanceCount == defaultMetadata.visualRepresentationCount + 2, "default farm instance count")
+	local defaultMetadata = assertGenerated(defaultResult, "rectangular", 500000, 5.0, "default farm")
+	assert(defaultMetadata.visualRepresentationCount == 736, "default rectangular farm module count")
+	assert(defaultMetadata.instanceCount == 738, "default rectangular farm instance count")
+	assert(defaultResult.model:FindFirstChild("PanelBand_0_Module_31") ~= nil, "default farm must contain 32 modules across a band")
+	assert(defaultResult.model:FindFirstChild("PanelBand_0_Module_32") == nil, "default farm module count per band must be bounded")
+	assert(defaultResult.model:FindFirstChild("PanelBand_22_Module_0") == nil, "default farm band count must be bounded")
+	assert(defaultResult.model:FindFirstChild("PanelRow_176_Module_31") ~= nil, "partial final row modules missing")
 	defaultResult.model:Destroy()
 
-	-- Partial final row and grouped-section geometry.
+	-- Partial final row and grouped module geometry.
 	local partialConfig = copyDefaults()
 	partialConfig.panel_count = 35
 	partialConfig.land_area_ha = 0.045
 	partialConfig.array_spacing_m = 5.0
 	local partialResult = FarmBuilder.build(partialConfig)
-	local partialMetadata = assertGenerated(partialResult, "rectangular", 35, "partial rectangular farm")
-	assert(partialMetadata.visualRepresentationCount == 13, "partial farm should have 8 + 5 grouped sections")
-	local row0SectionCount = 0
-	local row1SectionCount = 0
+	local partialMetadata = assertGenerated(partialResult, "rectangular", 35, 5.0, "partial rectangular farm")
+	assert(partialMetadata.visualRepresentationCount == 17, "partial farm should have 15 + 2 modules")
+	local row0ModuleCount = 0
+	local row1ModuleCount = 0
 	for _, descendant in ipairs(partialResult.model:GetDescendants()) do
 		if descendant:IsA("Part") then
-			if string.match(descendant.Name, "^PanelRow_0_Section_%d+$") ~= nil then
-				row0SectionCount += 1
-			elseif string.match(descendant.Name, "^PanelRow_1_Section_%d+$") ~= nil then
-				row1SectionCount += 1
+			if string.match(descendant.Name, "^PanelBand_0_Module_%d+$") ~= nil then
+				row0ModuleCount += 1
+			elseif string.match(descendant.Name, "^PanelRow_1_Module_%d+$") ~= nil then
+				row1ModuleCount += 1
 			end
 		end
 	end
-	assert(row0SectionCount == FarmBuilder.MaxRowSections, "full row must be divided into at most eight sections")
-	assert(row1SectionCount == 5, "partial final row must use one section per logical cell when fewer than eight")
+	assert(row0ModuleCount == 15, "full row module count mismatch")
+	assert(row1ModuleCount == 2, "partial final row module count mismatch")
 
-	local row0Section0 = getPart(partialResult.model, "PanelRow_0_Section_0", "partial farm")
-	local row0Section1 = getPart(partialResult.model, "PanelRow_0_Section_1", "partial farm")
-	local row1Section0 = getPart(partialResult.model, "PanelRow_1_Section_0", "partial farm")
+	local row0Module0 = getPart(partialResult.model, "PanelBand_0_Module_0", "partial farm")
+	local row0Module1 = getPart(partialResult.model, "PanelBand_0_Module_1", "partial farm")
+	local row1Module0 = getPart(partialResult.model, "PanelRow_1_Module_0", "partial farm")
 	local rowPitchWorld = 5.0 * scale
-	local rowDepthWorld = FarmBuilder.getVisualRowDepthM(5.0) * scale
-	assertApprox(row0Section0.Size.Z, rowDepthWorld, "visual row depth")
-	assert(row0Section0.Size.Z < rowPitchWorld, "visual row depth must be smaller than logical row pitch")
-	assert(rowPitchWorld - row0Section0.Size.Z > 0, "visible ground gap between rows required")
-	assertApprox(math.abs(row0Section0.Position.Z - row1Section0.Position.Z), rowPitchWorld, "row centre pitch")
-	assert(row0Section0.Color == FarmBuilder.PanelColor, "first section colour")
-	assert(row0Section1.Color == FarmBuilder.PanelColorAlt, "alternating section colour")
+	local bandDepthWorld = 5.0 * scale * (1 - FarmBuilder.VisualBandGapRatio)
+	assertApprox(row0Module0.Size.Z, bandDepthWorld, "visual band depth")
+	assert(row0Module0.Size.Z < rowPitchWorld, "visual band depth must be smaller than row pitch")
+	assert(rowPitchWorld - row0Module0.Size.Z > 0, "visible ground gap between rows required")
+	assertApprox(math.abs(row0Module0.Position.Z - row1Module0.Position.Z), rowPitchWorld, "row centre pitch")
+	assertApprox(row0Module0.Size.X, 2.0 * LayoutMath.ColumnPitchM * (1 - FarmBuilder.VisualModuleGapRatio) * scale, "module width")
+	assert(row0Module0.Color == FarmBuilder.PanelColor, "first module colour")
+	assert(row0Module1.Color == FarmBuilder.PanelColorAlt, "alternating module colour")
 
-	local expectedSectionGapWorld = FarmBuilder.VisualSegmentGapM * scale
-	for sectionIndex = 0, FarmBuilder.MaxRowSections - 2 do
-		local current = getPart(partialResult.model, string.format("PanelRow_0_Section_%d", sectionIndex), "partial farm")
-		local nextPart = getPart(partialResult.model, string.format("PanelRow_0_Section_%d", sectionIndex + 1), "partial farm")
-		local gapWorld = (nextPart.Position.X - nextPart.Size.X / 2) - (current.Position.X + current.Size.X / 2)
-		assert(gapWorld > 0, "section gap must be positive")
-		assertApprox(gapWorld, expectedSectionGapWorld, "section gap")
-	end
+	local expectedModuleGapWorld = 2.0 * LayoutMath.ColumnPitchM * FarmBuilder.VisualModuleGapRatio * scale
+	local gapWorld = (row0Module1.Position.X - row0Module1.Size.X / 2) - (row0Module0.Position.X + row0Module0.Size.X / 2)
+	assert(gapWorld > 0, "module gap must be positive")
+	assertApprox(gapWorld, expectedModuleGapWorld, "module gap")
 
 	local partialRepeat = FarmBuilder.build(partialConfig)
-	assertGenerated(partialRepeat, "rectangular", 35, "repeat partial rectangular farm")
-	local row0Section0Repeat = getPart(partialRepeat.model, "PanelRow_0_Section_0", "repeat partial farm")
-	assert(row0Section0Repeat.Position == row0Section0.Position, "section position must be deterministic")
-	assert(row0Section0Repeat.Size == row0Section0.Size, "section size must be deterministic")
-	assert(row0Section0Repeat.Color == row0Section0.Color, "section colour must be deterministic")
+	assertGenerated(partialRepeat, "rectangular", 35, 5.0, "repeat partial rectangular farm")
+	local row0Module0Repeat = getPart(partialRepeat.model, "PanelBand_0_Module_0", "repeat partial farm")
+	assert(row0Module0Repeat.Position == row0Module0.Position, "module position must be deterministic")
+	assert(row0Module0Repeat.Size == row0Module0.Size, "module size must be deterministic")
+	assert(row0Module0Repeat.Color == row0Module0.Color, "module colour must be deterministic")
 	partialRepeat.model:Destroy()
 	partialResult.model:Destroy()
 
-	-- Accepted spacing values keep row depth below row pitch with a visible ground gap.
+	-- Accepted spacing values keep single-row band depth below row pitch with a visible gap.
 	for _, spacingValue in ipairs({ 1.0, 5.0, 20.0 }) do
 		local spacingConfig = copyDefaults()
 		spacingConfig.panel_count = 2829
 		spacingConfig.array_spacing_m = spacingValue
 		local spacingResult = FarmBuilder.build(spacingConfig)
 		local spacingLabel = string.format("spacing %s farm", tostring(spacingValue))
-		local spacingMetadata = assertGenerated(spacingResult, "rectangular", 2829, spacingLabel)
-		assert(spacingMetadata.visualRepresentationCount == 9, spacingLabel .. ": expected 8 + 1 sections")
-		local spacingRow0 = getPart(spacingResult.model, "PanelRow_0_Section_0", spacingLabel)
-		local spacingRow1 = getPart(spacingResult.model, "PanelRow_1_Section_0", spacingLabel)
+		local spacingMetadata = assertGenerated(spacingResult, "rectangular", 2829, spacingValue, spacingLabel)
+		assert(spacingMetadata.visualRepresentationCount == 33, spacingLabel .. ": expected 32 + 1 modules")
+		local spacingRow0 = getPart(spacingResult.model, "PanelBand_0_Module_0", spacingLabel)
+		local spacingRow1 = getPart(spacingResult.model, "PanelRow_1_Module_0", spacingLabel)
 		local pitchWorld = spacingValue * scale
-		local depthWorld = FarmBuilder.getVisualRowDepthM(spacingValue) * scale
-		assertApprox(spacingRow0.Size.Z, depthWorld, spacingLabel .. " row depth")
-		assert(spacingRow0.Size.Z < pitchWorld, spacingLabel .. ": row depth must be below row pitch")
+		local depthWorld = spacingValue * scale * (1 - FarmBuilder.VisualBandGapRatio)
+		assertApprox(spacingRow0.Size.Z, depthWorld, spacingLabel .. " band depth")
+		assert(spacingRow0.Size.Z < pitchWorld, spacingLabel .. ": band depth must be below row pitch")
 		assert(pitchWorld - spacingRow0.Size.Z > 0, spacingLabel .. ": row gap must be positive")
 		assertApprox(math.abs(spacingRow0.Position.Z - spacingRow1.Position.Z), pitchWorld, spacingLabel .. " row pitch")
 		spacingResult.model:Destroy()
@@ -150,7 +164,7 @@ function FarmBuilderSelfCheck.run(): boolean
 	landConfig.panel_count = 100
 	landConfig.farm_layout = "land_fitted"
 	local landResult = FarmBuilder.build(landConfig)
-	assertGenerated(landResult, "land_fitted", 100, "land_fitted farm")
+	assertGenerated(landResult, "land_fitted", 100, 5.0, "land_fitted farm")
 	landResult.model:Destroy()
 
 	local customConfig = copyDefaults()
@@ -167,33 +181,22 @@ function FarmBuilderSelfCheck.run(): boolean
 		{ a = 2, b = 0, cols = 2, rows = 2 },
 	}
 	local customResult = FarmBuilder.build(customConfig, customBlocks)
-	local customMetadata = assertGenerated(customResult, "custom", 5, "custom farm")
-	assert(customMetadata.visualRepresentationCount == 5, "custom farm should have 5 grouped sections")
-	local block0SectionCount = 0
-	local block1SectionCount = 0
-	for _, descendant in ipairs(customResult.model:GetDescendants()) do
-		if descendant:IsA("Part") then
-			if string.match(descendant.Name, "^Block_0_Row_%d+_Section_%d+$") ~= nil then
-				block0SectionCount += 1
-			elseif string.match(descendant.Name, "^Block_1_Row_%d+_Section_%d+$") ~= nil then
-				block1SectionCount += 1
-			end
-		end
-	end
-	assert(block0SectionCount == 3, "custom block 0 must preserve its 3 assigned panels")
-	assert(block1SectionCount == 2, "custom block 1 must preserve its 2 assigned panels")
-	local block0Row0Section0 = getPart(customResult.model, "Block_0_Row_0_Section_0", "custom farm")
-	local block0Row0Section1 = getPart(customResult.model, "Block_0_Row_0_Section_1", "custom farm")
-	local block0Row1Section0 = getPart(customResult.model, "Block_0_Row_1_Section_0", "custom farm")
-	local block1Row0Section0 = getPart(customResult.model, "Block_1_Row_0_Section_0", "custom farm")
-	getPart(customResult.model, "Block_1_Row_0_Section_1", "custom farm")
+	local customMetadata = assertGenerated(customResult, "custom", 5, 5.0, "custom farm")
+	assert(customMetadata.visualRepresentationCount == 3, "custom farm should have 3 grouped modules")
+	local block0ModuleCount, block0Panels = summarizeModules(customResult.model, 5.0, "^Block_0_.*_Module_%d+$", "custom block 0")
+	local block1ModuleCount, block1Panels = summarizeModules(customResult.model, 5.0, "^Block_1_.*_Module_%d+$", "custom block 1")
+	assert(block0ModuleCount == 2 and block0Panels == 3, "custom block 0 must preserve its 3 assigned panels")
+	assert(block1ModuleCount == 1 and block1Panels == 2, "custom block 1 must preserve its 2 assigned panels")
+	local block0BandModule = getPart(customResult.model, "Block_0_Band_0_Module_0", "custom farm")
+	local block0PartialModule = getPart(customResult.model, "Block_0_Row_1_Module_0", "custom farm")
+	local block1BandModule = getPart(customResult.model, "Block_1_Band_0_Module_0", "custom farm")
 	assertApprox(
-		block1Row0Section0.Position.X - block0Row0Section1.Position.X,
-		LayoutMath.ColumnPitchM * scale,
+		block1BandModule.Position.X - block0BandModule.Position.X,
+		2 * LayoutMath.ColumnPitchM * scale,
 		"custom block offset"
 	)
 	assertApprox(
-		math.abs(block0Row1Section0.Position.Z - block0Row0Section0.Position.Z),
+		math.abs(block0PartialModule.Position.Z - block0BandModule.Position.Z),
 		5.0 * scale,
 		"custom block row offset"
 	)
@@ -216,14 +219,14 @@ function FarmBuilderSelfCheck.run(): boolean
 	local screenParent = Instance.new("ScreenGui")
 	local visualisation = VisualisationScreen.create(screenParent)
 	local firstFarm = FarmBuilder.build(defaultConfig)
-	local firstMetadata = assertGenerated(firstFarm, "rectangular", 500000, "atomic first farm")
+	local firstMetadata = assertGenerated(firstFarm, "rectangular", 500000, 5.0, "atomic first farm")
 	local okFirst = visualisation.setFarm(firstFarm.model, firstMetadata)
 	assert(okFirst == true, "initial farm installation failed")
 	assert(firstFarm.model.Parent == visualisation._viewport, "initial farm not installed in viewport")
 	local smallConfig = copyDefaults()
 	smallConfig.panel_count = 10
 	local secondFarm = FarmBuilder.build(smallConfig)
-	local secondMetadata = assertGenerated(secondFarm, "rectangular", 10, "atomic second farm")
+	local secondMetadata = assertGenerated(secondFarm, "rectangular", 10, 5.0, "atomic second farm")
 	local okSecond = visualisation.setFarm(secondFarm.model, secondMetadata)
 	assert(okSecond == true, "replacement farm installation failed")
 	assert(secondFarm.model.Parent == visualisation._viewport, "replacement farm not installed in viewport")

@@ -31,10 +31,11 @@ FarmBuilder.PanelHeight = 0.4
 FarmBuilder.PanelColor = Color3.fromRGB(45, 132, 190)
 FarmBuilder.PanelColorAlt = Color3.fromRGB(62, 150, 205)
 FarmBuilder.LandColor = Color3.fromRGB(23, 64, 52)
-FarmBuilder.MaxRowSections = 8
-FarmBuilder.VisualRowDepthMaxM = 1.0
-FarmBuilder.VisualRowDepthPitchRatio = 0.8
-FarmBuilder.VisualSegmentGapM = 0.15
+FarmBuilder.MaxModuleColumns = 32
+FarmBuilder.MaxRowBands = 24
+FarmBuilder.MinCellsPerModule = 2
+FarmBuilder.VisualBandGapRatio = 0.18
+FarmBuilder.VisualModuleGapRatio = 0.12
 
 local function createPart(model: Model, name: string, size: Vector3, cframe: CFrame, color: Color3): Part
 	local part = Instance.new("Part")
@@ -51,32 +52,33 @@ local function createPart(model: Model, name: string, size: Vector3, cframe: CFr
 	return part
 end
 
-function FarmBuilder.getVisualRowDepthM(arraySpacingM: number): number
-	return math.min(FarmBuilder.VisualRowDepthMaxM, arraySpacingM * FarmBuilder.VisualRowDepthPitchRatio)
-end
-
-local function getRowSectionCells(cells: number): { number }
-	if cells < 1 then
+local function distribute(total: number, groups: number): { number }
+	if total < 1 or groups < 1 then
 		return {}
 	end
-	local sectionCount = math.min(FarmBuilder.MaxRowSections, cells)
-	local base = math.floor(cells / sectionCount)
-	local remainder = cells - base * sectionCount
-	local sectionCells: { number } = {}
-	for index = 1, sectionCount do
-		sectionCells[index] = base
+	local groupCount = math.min(groups, total)
+	local base = math.floor(total / groupCount)
+	local remainder = total - base * groupCount
+	local result: { number } = {}
+	for index = 1, groupCount do
+		result[index] = base
 		if index <= remainder then
-			sectionCells[index] += 1
+			result[index] += 1
 		end
 	end
-	return sectionCells
+	return result
 end
 
-local function addPanelRowSections(
+local function getModuleCount(cells: number): number
+	return math.max(1, math.min(FarmBuilder.MaxModuleColumns, math.floor(cells / FarmBuilder.MinCellsPerModule)))
+end
+
+local function addModuleBand(
 	model: Model,
-	baseName: string,
+	namePrefix: string,
 	startColumn: number,
-	row: number,
+	centerRow: number,
+	bandRows: number,
 	cells: number,
 	spacingM: number,
 	logicalLength: number,
@@ -84,28 +86,86 @@ local function addPanelRowSections(
 ): number
 	local scale = FarmBuilder.VisualScale
 	local columnPitchM = LayoutMath.ColumnPitchM
-	local rowDepthM = FarmBuilder.getVisualRowDepthM(spacingM)
-	local rowCenterYLogical = (row + 0.5) * spacingM
-	local worldZ = (logicalWidth / 2 - rowCenterYLogical) * scale
-	local sectionCellsList = getRowSectionCells(cells)
+	local moduleCellsList = distribute(cells, getModuleCount(cells))
+	local bandDepthM = bandRows * spacingM * (1 - FarmBuilder.VisualBandGapRatio)
+	local centerYLogical = centerRow * spacingM
+	local worldZ = (logicalWidth / 2 - centerYLogical) * scale
 	local columnOffset = 0
 
-	for index, sectionCells in ipairs(sectionCellsList) do
-		local centerColumn = startColumn + columnOffset + sectionCells / 2
+	for index, moduleCells in ipairs(moduleCellsList) do
+		local moduleExtentM = moduleCells * columnPitchM
+		local moduleWidthM = moduleExtentM * (1 - FarmBuilder.VisualModuleGapRatio)
+		local centerColumn = startColumn + columnOffset + moduleCells / 2
 		local worldX = (centerColumn * columnPitchM - logicalLength / 2) * scale
-		local sectionWidthM = sectionCells * columnPitchM - FarmBuilder.VisualSegmentGapM
 		local color = if index % 2 == 1 then FarmBuilder.PanelColor else FarmBuilder.PanelColorAlt
 		createPart(
 			model,
-			string.format("%s_Section_%d", baseName, index - 1),
-			Vector3.new(sectionWidthM * scale, FarmBuilder.PanelHeight, rowDepthM * scale),
+			string.format("%s_Module_%d", namePrefix, index - 1),
+			Vector3.new(moduleWidthM * scale, FarmBuilder.PanelHeight, bandDepthM * scale),
 			CFrame.new(worldX, FarmBuilder.PanelHeight / 2, worldZ),
 			color
 		)
-		columnOffset += sectionCells
+		columnOffset += moduleCells
 	end
 
-	return #sectionCellsList
+	return #moduleCellsList
+end
+
+local function addOccupiedRegion(
+	model: Model,
+	bandPrefix: string,
+	rowPrefix: string,
+	startColumn: number,
+	rowOffset: number,
+	cols: number,
+	panelCells: number,
+	spacingM: number,
+	logicalLength: number,
+	logicalWidth: number
+): number
+	if cols < 1 or panelCells < 1 then
+		return 0
+	end
+	local fullRows = math.floor(panelCells / cols)
+	local partialCells = panelCells - fullRows * cols
+	local created = 0
+
+	if fullRows > 0 then
+		local rowsPerBand = math.max(1, math.ceil(fullRows / FarmBuilder.MaxRowBands))
+		local bandCount = math.ceil(fullRows / rowsPerBand)
+		for bandIndex = 0, bandCount - 1 do
+			local rowStart = rowOffset + bandIndex * rowsPerBand
+			local bandRows = math.min(rowsPerBand, fullRows - bandIndex * rowsPerBand)
+			created += addModuleBand(
+				model,
+				string.format("%s_%d", bandPrefix, bandIndex),
+				startColumn,
+				rowStart + bandRows / 2,
+				bandRows,
+				cols,
+				spacingM,
+				logicalLength,
+				logicalWidth
+			)
+		end
+	end
+
+	if partialCells > 0 then
+		local row = rowOffset + fullRows
+		created += addModuleBand(
+			model,
+			string.format("%s_%d", rowPrefix, row),
+			startColumn,
+			row + 0.5,
+			1,
+			partialCells,
+			spacingM,
+			logicalLength,
+			logicalWidth
+		)
+	end
+
+	return created
 end
 
 function FarmBuilder.build(config: any, customBlocks: any?): FarmBuildResult
@@ -130,45 +190,33 @@ function FarmBuilder.build(config: any, customBlocks: any?): FarmBuildResult
 			FarmBuilder.LandColor
 		)
 		if layout.layoutType == "rectangular" or layout.layoutType == "land_fitted" then
-			local cols = layout.cols or 0
-			local rows = layout.rows or 0
-			for row = 0, rows - 1 do
-				local firstPanel = row * cols
-				if firstPanel >= layout.panelCount then
-					break
-				end
-				local cells = math.min(cols, layout.panelCount - firstPanel)
-				visualRepresentationCount += addPanelRowSections(
-					model,
-					string.format("PanelRow_%d", row),
-					0,
-					row,
-					cells,
-					layout.arraySpacingM,
-					logicalLength,
-					logicalWidth
-				)
-			end
+			visualRepresentationCount += addOccupiedRegion(
+				model,
+				"PanelBand",
+				"PanelRow",
+				0,
+				0,
+				layout.cols or 0,
+				layout.panelCount,
+				layout.arraySpacingM,
+				logicalLength,
+				logicalWidth
+			)
 		elseif layout.layoutType == "custom" then
-			local blocks = layout.blocks or {}
-			for _, block in ipairs(blocks) do
-				local assigned = block.assigned
-				if assigned > 0 then
-					local blockRowCount = math.floor((assigned - 1) / block.cols) + 1
-					for localRow = 0, blockRowCount - 1 do
-						local firstLocal = localRow * block.cols
-						local cells = math.min(block.cols, assigned - firstLocal)
-						visualRepresentationCount += addPanelRowSections(
-							model,
-							string.format("Block_%d_Row_%d", block.index, localRow),
-							block.a,
-							block.b + localRow,
-							cells,
-							layout.arraySpacingM,
-							logicalLength,
-							logicalWidth
-						)
-					end
+			for _, block in ipairs(layout.blocks or {}) do
+				if block.assigned > 0 then
+					visualRepresentationCount += addOccupiedRegion(
+						model,
+						string.format("Block_%d_Band", block.index),
+						string.format("Block_%d_Row", block.index),
+						block.a,
+						block.b,
+						block.cols,
+						block.assigned,
+						layout.arraySpacingM,
+						logicalLength,
+						logicalWidth
+					)
 				end
 			end
 		end
