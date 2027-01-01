@@ -29,7 +29,12 @@ export type FarmBuildResult = {
 FarmBuilder.VisualScale = 0.02
 FarmBuilder.PanelHeight = 0.4
 FarmBuilder.PanelColor = Color3.fromRGB(45, 132, 190)
+FarmBuilder.PanelColorAlt = Color3.fromRGB(62, 150, 205)
 FarmBuilder.LandColor = Color3.fromRGB(23, 64, 52)
+FarmBuilder.MaxRowSections = 8
+FarmBuilder.VisualRowDepthMaxM = 1.0
+FarmBuilder.VisualRowDepthPitchRatio = 0.8
+FarmBuilder.VisualSegmentGapM = 0.15
 
 local function createPart(model: Model, name: string, size: Vector3, cframe: CFrame, color: Color3): Part
 	local part = Instance.new("Part")
@@ -46,28 +51,61 @@ local function createPart(model: Model, name: string, size: Vector3, cframe: CFr
 	return part
 end
 
-local function addPanelRow(
+function FarmBuilder.getVisualRowDepthM(arraySpacingM: number): number
+	return math.min(FarmBuilder.VisualRowDepthMaxM, arraySpacingM * FarmBuilder.VisualRowDepthPitchRatio)
+end
+
+local function getRowSectionCells(cells: number): { number }
+	if cells < 1 then
+		return {}
+	end
+	local sectionCount = math.min(FarmBuilder.MaxRowSections, cells)
+	local base = math.floor(cells / sectionCount)
+	local remainder = cells - base * sectionCount
+	local sectionCells: { number } = {}
+	for index = 1, sectionCount do
+		sectionCells[index] = base
+		if index <= remainder then
+			sectionCells[index] += 1
+		end
+	end
+	return sectionCells
+end
+
+local function addPanelRowSections(
 	model: Model,
-	name: string,
+	baseName: string,
 	startColumn: number,
 	row: number,
 	cells: number,
 	spacingM: number,
 	logicalLength: number,
 	logicalWidth: number
-): Part
+): number
 	local scale = FarmBuilder.VisualScale
-	local centerXLogical = (startColumn + cells / 2) * 1.0
-	local centerYLogical = (row + 0.5) * spacingM
-	local worldX = (centerXLogical - logicalLength / 2) * scale
-	local worldZ = (logicalWidth / 2 - centerYLogical) * scale
-	return createPart(
-		model,
-		name,
-		Vector3.new(cells * 1.0 * scale, FarmBuilder.PanelHeight, spacingM * scale),
-		CFrame.new(worldX, FarmBuilder.PanelHeight / 2, worldZ),
-		FarmBuilder.PanelColor
-	)
+	local columnPitchM = LayoutMath.ColumnPitchM
+	local rowDepthM = FarmBuilder.getVisualRowDepthM(spacingM)
+	local rowCenterYLogical = (row + 0.5) * spacingM
+	local worldZ = (logicalWidth / 2 - rowCenterYLogical) * scale
+	local sectionCellsList = getRowSectionCells(cells)
+	local columnOffset = 0
+
+	for index, sectionCells in ipairs(sectionCellsList) do
+		local centerColumn = startColumn + columnOffset + sectionCells / 2
+		local worldX = (centerColumn * columnPitchM - logicalLength / 2) * scale
+		local sectionWidthM = sectionCells * columnPitchM - FarmBuilder.VisualSegmentGapM
+		local color = if index % 2 == 1 then FarmBuilder.PanelColor else FarmBuilder.PanelColorAlt
+		createPart(
+			model,
+			string.format("%s_Section_%d", baseName, index - 1),
+			Vector3.new(sectionWidthM * scale, FarmBuilder.PanelHeight, rowDepthM * scale),
+			CFrame.new(worldX, FarmBuilder.PanelHeight / 2, worldZ),
+			color
+		)
+		columnOffset += sectionCells
+	end
+
+	return #sectionCellsList
 end
 
 function FarmBuilder.build(config: any, customBlocks: any?): FarmBuildResult
@@ -100,7 +138,7 @@ function FarmBuilder.build(config: any, customBlocks: any?): FarmBuildResult
 					break
 				end
 				local cells = math.min(cols, layout.panelCount - firstPanel)
-				addPanelRow(
+				visualRepresentationCount += addPanelRowSections(
 					model,
 					string.format("PanelRow_%d", row),
 					0,
@@ -110,7 +148,6 @@ function FarmBuilder.build(config: any, customBlocks: any?): FarmBuildResult
 					logicalLength,
 					logicalWidth
 				)
-				visualRepresentationCount += 1
 			end
 		elseif layout.layoutType == "custom" then
 			local blocks = layout.blocks or {}
@@ -121,7 +158,7 @@ function FarmBuilder.build(config: any, customBlocks: any?): FarmBuildResult
 					for localRow = 0, blockRowCount - 1 do
 						local firstLocal = localRow * block.cols
 						local cells = math.min(block.cols, assigned - firstLocal)
-						addPanelRow(
+						visualRepresentationCount += addPanelRowSections(
 							model,
 							string.format("Block_%d_Row_%d", block.index, localRow),
 							block.a,
@@ -131,7 +168,6 @@ function FarmBuilder.build(config: any, customBlocks: any?): FarmBuildResult
 							logicalLength,
 							logicalWidth
 						)
-						visualRepresentationCount += 1
 					end
 				end
 			end
