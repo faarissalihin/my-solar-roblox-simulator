@@ -116,7 +116,7 @@ Recommend that the Project Owner:
 4. Record any future V2 scalability/optimisation/custom-editor work only through a new demonstrated-need proposal and separate Owner approval.
 5. P3-WP3 evaluation header status reconciliation is completed per Owner-authorised documentation update.
 
-No production code changes, new work packages, Studio tests, benchmarks or Git operations are authorised by this verification recommendation. Formal Phase 3 closure and acceptance remain pending explicit Owner decision.
+No production code changes, new work packages, Studio tests, benchmarks or Git operations are authorised by this verification recommendation. Formal Phase 3 closure and acceptance are recorded separately in `docs/phase-03-closure-report.md` (Owner Accepted & Closed — 2 January 2027).
 
 ## References
 
