@@ -156,8 +156,8 @@ function AppView.new(): any
 		view._configurationScreen.clearErrors()
 	end
 
-	function view.setVisualisationFarm(model: Instance, metadata: any): ()
-		view._visualisationScreen.setFarm(model, metadata)
+	function view.setVisualisationFarm(model: Instance, metadata: any, config: any?): boolean
+		return view._visualisationScreen.setFarm(model, metadata, config)
 	end
 
 	function view.clearVisualisationFarm(): ()

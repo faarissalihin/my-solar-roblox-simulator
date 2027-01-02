@@ -63,6 +63,7 @@ end
 function AppController.start(view: any): ()
 	local remote = getRemoteInstance()
 	local currentConfig: { [string]: any }? = nil
+	local lastGeneratedConfig: { [string]: any }? = nil
 	local requestPending = false
 
 	local function showScreen(screenId: string): ()
@@ -100,21 +101,23 @@ function AppController.start(view: any): ()
 			return false
 		end
 
-		local installOk, installError = pcall(function(): ()
-			view.setVisualisationFarm(result.model, result.metadata)
+		local generatedSnapshot = copyConfig(config)
+		local installOk, installResult = pcall(function(): any
+			return view.setVisualisationFarm(result.model, result.metadata, generatedSnapshot)
 		end)
-		if not installOk then
+		if not installOk or installResult ~= true then
 			pcall(function(): ()
 				result.model:Destroy()
 			end)
 			local message = "Visual generation rejected — last valid scene retained."
-			if type(installError) == "string" and installError ~= "" then
-				message ..= " " .. installError
+			if not installOk and type(installResult) == "string" and installResult ~= "" then
+				message ..= " " .. installResult
 			end
 			view.setStatusMessage(message, true)
 			return false
 		end
 
+		lastGeneratedConfig = generatedSnapshot
 		local metadata = result.metadata
 		view.setStatusMessage(
 			string.format(

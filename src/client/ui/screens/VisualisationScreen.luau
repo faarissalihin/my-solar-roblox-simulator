@@ -1,10 +1,63 @@
 --!strict
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local PhysicalConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PhysicalConfig"))
 local Theme = require(script.Parent.Parent:WaitForChild("Theme"))
 local Components = require(script.Parent.Parent:WaitForChild("Components"))
 local CameraController = require(script.Parent.Parent.Parent:WaitForChild("CameraController"))
 
 local VisualisationScreen = {}
+
+local function buildConfigurationSummaryText(config: any, metadata: any): string
+	if type(config) ~= "table" then
+		local logicalPanelCount = if type(metadata) == "table" then tostring(metadata.logicalPanelCount) else "0"
+		local visualRepresentationCount = if type(metadata) == "table" then tostring(metadata.visualRepresentationCount) else "0"
+		local instanceCount = if type(metadata) == "table" then tostring(metadata.instanceCount) else "0"
+		local layoutType = if type(metadata) == "table" and type(metadata.layoutType) == "string" then metadata.layoutType else "unknown"
+		return string.format(
+			"Layout: %s · Logical panels: %s · Visual representations: %s · Roblox instances: %s",
+			layoutType,
+			logicalPanelCount,
+			visualRepresentationCount,
+			instanceCount
+		)
+	end
+
+	local fields: any = PhysicalConfig.Fields
+	local fieldParts: { string } = {}
+	for _, fieldId in ipairs(PhysicalConfig.FieldOrder) do
+		local field = fields[fieldId]
+		local label = if type(field) == "table" and type(field.label) == "string" then field.label else fieldId
+		local value = config[fieldId]
+		local valueText = if value == nil then "unavailable" else tostring(value)
+		local unit = if type(field) == "table" and type(field.unit) == "string" and field.unit ~= "enum" then " " .. field.unit else ""
+		table.insert(fieldParts, string.format("%s: %s%s", label, valueText, unit))
+	end
+
+	local lines: { string } = {}
+	local firstLineParts: { string } = {}
+	for index = 1, math.min(4, #fieldParts) do
+		table.insert(firstLineParts, fieldParts[index])
+	end
+	if #firstLineParts > 0 then
+		table.insert(lines, table.concat(firstLineParts, " · "))
+	end
+	local secondLineParts: { string } = {}
+	for index = 5, #fieldParts do
+		table.insert(secondLineParts, fieldParts[index])
+	end
+	if #secondLineParts > 0 then
+		table.insert(lines, table.concat(secondLineParts, " · "))
+	end
+	if type(metadata) == "table" and type(metadata.visualRepresentationCount) == "number" then
+		local metadataParts = { "Visual representations: " .. tostring(metadata.visualRepresentationCount) }
+		if type(metadata.instanceCount) == "number" then
+			table.insert(metadataParts, "Roblox instances: " .. tostring(metadata.instanceCount))
+		end
+		table.insert(lines, table.concat(metadataParts, " · "))
+	end
+	return table.concat(lines, "\n")
+end
 
 function VisualisationScreen.create(parent: Instance): any
 	local screen = Instance.new("Frame")
@@ -23,14 +76,14 @@ function VisualisationScreen.create(parent: Instance): any
 		"FarmInfo",
 		"No farm generated yet.",
 		UDim2.fromOffset(0, 34),
-		UDim2.new(1, 0, 0, 38),
+		UDim2.new(1, 0, 0, 66),
 		{ textSize = 13, color = Theme.TextSecondary, wrapped = true }
 	)
 
 	local viewport = Instance.new("ViewportFrame")
 	viewport.Name = "FarmViewport"
-	viewport.Position = UDim2.fromOffset(0, 78)
-	viewport.Size = UDim2.new(1, 0, 1, -154)
+	viewport.Position = UDim2.fromOffset(0, 110)
+	viewport.Size = UDim2.new(1, 0, 1, -184)
 	viewport.BackgroundColor3 = Theme.Background
 	viewport.BackgroundTransparency = 0
 	viewport.BorderSizePixel = 0
@@ -99,7 +152,7 @@ function VisualisationScreen.create(parent: Instance): any
 		_cameraController = cameraController,
 	}
 
-	function view.setFarm(model: Instance, metadata: any): boolean
+	function view.setFarm(model: Instance, metadata: any, config: any?): boolean
 		if typeof(model) ~= "Instance" then
 			error("Invalid visual scene model.", 0)
 		end
@@ -108,17 +161,7 @@ function VisualisationScreen.create(parent: Instance): any
 		local previousDefaultDistance = defaultCameraDistance
 		local previousCameraDistance = cameraController.getDistance()
 
-		local logicalPanelCount = if type(metadata) == "table" then metadata.logicalPanelCount else 0
-		local visualRepresentationCount = if type(metadata) == "table" then metadata.visualRepresentationCount else 0
-		local instanceCount = if type(metadata) == "table" then metadata.instanceCount else 0
-		local layoutType = if type(metadata) == "table" and type(metadata.layoutType) == "string" then metadata.layoutType else "unknown"
-		local infoText = string.format(
-			"Layout: %s · Logical panels: %s · Visual representations: %s · Roblox instances: %s",
-			layoutType,
-			tostring(logicalPanelCount),
-			tostring(visualRepresentationCount),
-			tostring(instanceCount)
-		)
+		local infoText = buildConfigurationSummaryText(config, metadata)
 		local worldWidth = if type(metadata) == "table" and type(metadata.worldWidth) == "number" then metadata.worldWidth else 20
 		local worldDepth = if type(metadata) == "table" and type(metadata.worldDepth) == "number" then metadata.worldDepth else 20
 		local distance = math.max(worldWidth, worldDepth) * 1.4 + 4
