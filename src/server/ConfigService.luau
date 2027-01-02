@@ -176,6 +176,28 @@ function ConfigService.getSnapshot(player: Player): { [string]: any }?
 	return copyConfig(state.config)
 end
 
+-- Server-only atomic configuration application for validated project loads; never exposed through PhysicalConfigRemote.
+function ConfigService.applyValidatedConfig(player: Player, config: any): RequestResult
+	local userId = getUserId(player)
+	if userId == nil then
+		return {
+			success = false,
+			code = ConfigRemote.ResultCodes.InvalidPlayer,
+			message = "Requesting player is not valid.",
+		}
+	end
+
+	local state = getOrCreateStateByUserId(userId)
+	local validationResult = Validation.validate(config)
+	if not validationResult.isValid or validationResult.normalizedConfig == nil then
+		return makeResult(false, ConfigRemote.ResultCodes.ValidationFailed, "Configuration snapshot rejected.", state, validationResult.errors)
+	end
+
+	state.config = validationResult.normalizedConfig
+	state.revision += 1
+	return makeResult(true, ConfigRemote.ResultCodes.Ok, "Configuration applied.", state)
+end
+
 local function applyFieldUpdate(player: Player, fieldId: string, value: any): RequestResult
 	local userId = getUserId(player)
 	if userId == nil then

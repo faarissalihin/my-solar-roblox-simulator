@@ -156,6 +156,34 @@ function AppView.new(): any
 		view._configurationScreen.clearErrors()
 	end
 
+	function view.setProjectLoading(isLoading: boolean): ()
+		view._configurationScreen.setProjectLoading(isLoading)
+	end
+
+	function view.setProjects(projects: { any }): ()
+		view._configurationScreen.setProjects(projects)
+	end
+
+	function view.setProjectListError(message: string): ()
+		view._configurationScreen.setProjectListError(message)
+	end
+
+	function view.setProjectStatus(message: string, isError: boolean?): ()
+		view._configurationScreen.setProjectStatus(message, isError)
+	end
+
+	function view.showReplaceConfirmation(projectName: string, existingProjectId: string, existingProjectName: string): ()
+		view._configurationScreen.showReplaceConfirmation(projectName, existingProjectId, existingProjectName)
+	end
+
+	function view.showDeleteConfirmation(projectId: string, projectName: string): ()
+		view._configurationScreen.showDeleteConfirmation(projectId, projectName)
+	end
+
+	function view.clearProjectConfirmations(): ()
+		view._configurationScreen.clearProjectConfirmations()
+	end
+
 	function view.setVisualisationFarm(model: Instance, metadata: any, config: any?): boolean
 		return view._visualisationScreen.setFarm(model, metadata, config)
 	end

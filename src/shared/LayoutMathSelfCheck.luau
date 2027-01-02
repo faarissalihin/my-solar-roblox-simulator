@@ -184,7 +184,7 @@ function LayoutMathSelfCheck.run(): boolean
 	assert(rectSlot.slot.column == landSlot.slot.column and rectSlot.slot.row == landSlot.slot.row)
 
 	-- Custom allocation, remainder order and global-grid slot mapping.
-	local customConfig = makeConfig({ panel_count = 5, land_area_ha = 0.045, array_spacing_m = 5.0 })
+	local customConfig = makeConfig({ panel_count = 5, land_area_ha = 0.045, array_spacing_m = 5.0, farm_layout = "custom" })
 	local customBlocks = {
 		{ a = 0, b = 0, cols = 2, rows = 2 },
 		{ a = 2, b = 0, cols = 2, rows = 2 },
@@ -223,7 +223,7 @@ function LayoutMathSelfCheck.run(): boolean
 	end
 
 	-- B > panel_count permits zero-assigned valid empty blocks.
-	local emptyBlocksConfig = makeConfig({ panel_count = 1, land_area_ha = 0.045, array_spacing_m = 5.0 })
+	local emptyBlocksConfig = makeConfig({ panel_count = 1, land_area_ha = 0.045, array_spacing_m = 5.0, farm_layout = "custom" })
 	local emptyBlockResult = LayoutMath.buildLayout(emptyBlocksConfig, {
 		{ a = 0, b = 0, cols = 1, rows = 1 },
 		{ a = 1, b = 0, cols = 1, rows = 1 },
@@ -237,7 +237,7 @@ function LayoutMathSelfCheck.run(): boolean
 
 	-- Per-block capacity rejection.
 	local capacityReject = LayoutMath.buildLayout(
-		makeConfig({ panel_count = 3, land_area_ha = 0.045, array_spacing_m = 5.0 }),
+		makeConfig({ panel_count = 3, land_area_ha = 0.045, array_spacing_m = 5.0, farm_layout = "custom" }),
 		{
 			{ a = 0, b = 0, cols = 1, rows = 1 },
 			{ a = 1, b = 0, cols = 1, rows = 1 },
@@ -254,7 +254,7 @@ function LayoutMathSelfCheck.run(): boolean
 	assert(overlapReject.isValid == false)
 	assert(hasErrorCode(overlapReject.errors, LayoutMath.ErrorCodes.BlockOverlap))
 	local touchingValid = LayoutMath.buildLayout(
-		makeConfig({ panel_count = 2, land_area_ha = 0.045, array_spacing_m = 5.0 }),
+		makeConfig({ panel_count = 2, land_area_ha = 0.045, array_spacing_m = 5.0, farm_layout = "custom" }),
 		{
 			{ a = 0, b = 0, cols = 2, rows = 1 },
 			{ a = 2, b = 0, cols = 2, rows = 1 },

@@ -195,31 +195,50 @@ Related documents: `AGENTS.md`, `docs/MY-SOLAR-SIMULATOR-SRS.md`, `docs/MY-SOLAR
 
 ---
 
-## Phase 5 — Scenario Management and Accelerated Visual Timeline
+## Phase 5 — Project Save/Load
 
-**Status:** Proposed.
+**Status:** CLOSED — OWNER APPROVED WITH EXPLICIT DEFERRED ITEMS
+**Owner approval date:** 3 January 2027
+**Scope authority:** Phase 5 Scope Revision 2 — OWNER-APPROVED
+**Closure basis:** Explicit Deferred Items
 
-**Objective:** Let users manage multiple configurations and explore an illustrative accelerated project timeline without misrepresenting it as energy simulation.
+**Supersession note:** The earlier proposed “Scenario Management and Accelerated Visual Timeline” scope is superseded by the approved Phase 5 Scope Revision 2 Project Save/Load scope. Accelerated energy production, financial simulation or calculator integration was not implemented.
 
-**Scope:** Basic scenario exploration where practical: create, switch and reset scenarios (in-session scope; persistence mechanism is a separate owner decision); validation per scenario; optional accelerated visual timeline for a 21-year horizon as a visual animation only. Side-by-side comparison and the timeline are enhancements, not mandatory for the initial working prototype. No hourly irradiation or energy-generation simulation, no financial calculation.
+**Final work-package status:**
 
-**Main tasks:**
-- Define scenario container on top of the physical/visual contract (name, approved physical/visual values, data provenance; no financial-model parameters).
-- Build scenario UI and in-session storage; do not add DataStore/persistence without approval.
-- Implement visual timeline playback only if included in approved scope (e.g. year markers, camera/time-of-day styling if approved) with permanent clarity label: illustrative only, not a physical or financial simulation.
-- Test that scenario operations reject invalid values and isolate scenario data.
+| Work Package | Final Status |
+|---|---|
+| P5-WP1 — Project Save/Load Technical Design and Data Contract | ACCEPTED / CLOSED |
+| P5-WP2 — Persistent Project Save/Load Implementation | IMPLEMENTED / VERIFIED THROUGH P5-WP3 |
+| P5-WP3 — Targeted Verification and Owner Acceptance | ACCEPTED WITH EXPLICIT DEFERRED ITEMS |
+| Phase 5 | CLOSED |
 
-**Expected deliverables:** Basic scenario UI/logic with tests, clarity labels, updated SRS/architecture notes; visual timeline feature only if approved in scope.
+**Completed scope:**
+- Persistent per-account project storage using `MySolarProjects_v1` and per-user key `user_<Player.UserId>`.
+- Save, List, Load and Delete of named project configurations.
+- Server-authoritative configuration persistence from `ConfigService`.
+- Exactly the seven existing physical configuration fields retained; no new physical fields or financial parameters.
+- Maximum 20 saved projects per Roblox account.
+- Duplicate-name detection with explicit replacement confirmation.
+- Configuration-only Load without automatic visual regeneration; explicit Generate remains required.
+- Project management UI inside the existing Configuration screen with vertical scrolling and fixed Generate action.
+- Owner-observed published Roblox Player testing, including cross-session persistence and 20-project limit observation (`Saved project limit reached.`).
+- Formal verification and Owner acceptance recorded on 3 January 2027, followed by Owner-approved Phase 5 closure.
 
-**Dependencies:** Phase 2 (contract/validation), Phase 4 (dashboard).
+**Explicitly retained deferred/unverified items:**
 
-**Acceptance criteria:**
-- Users can create, switch and reset valid scenarios within a session; invalid scenario values are rejected with messages.
-- Timeline, if implemented, is clearly labelled as an illustrative accelerated visual, not hourly solar irradiation, weather or physical energy-generation simulation.
-- No financial assessment metrics are computed in Luau; any numeric figures shown in Roblox are simple visual/configuration values or clearly labelled mock (`DEMO DATA — NOT FINANCIAL OUTPUT`), never financial assessment results.
-- No persistence is promised until an approved mechanism exists.
+| Item | Status |
+|---|---|
+| Two-account data isolation | NOT VERIFIED |
+| Live DataStore failure/retry/concurrency | NOT VERIFIED |
+| Automated live T2 DataStore evidence | NOT EXECUTED |
+| T3 standalone Roblox Player verification | DEFERRED — UNVERIFIED |
 
-**Risks / considerations:** Animation may mislead; persistence and DataStore use require separate security/privacy approval; comparison features could drift into financial analysis, which is out of scope.
+Phase 5 closure does not mean these deferred items passed; they remain documented limitations. Future verification or remediation requires separate Owner authorization.
+
+**References:** `docs/phase-05-wp1-technical-design.md`, `docs/phase-05-wp3-verification-report.md` (Revision 5.0), `docs/phase-05-wp3-owner-acceptance.md`, `docs/phase-05-wp3-t2-live-datastore-test-procedure.md`, `docs/phase-05-closure-review.md` (Revision 2.0), `docs/phase-05-closure-acceptance.md`.
+
+**Risks / considerations:** Live two-account isolation and live DataStore failure/retry/concurrency remain unverified; no financial or energy-production calculation, calculator integration or persistent-data access outside the approved server-side project persistence scope was introduced.
 
 ---
 
@@ -337,7 +356,7 @@ Related documents: `AGENTS.md`, `docs/MY-SOLAR-SIMULATOR-SRS.md`, `docs/MY-SOLAR
 | 2 | Physical/Visual Configuration Contract, Validation and Limited Prototype Visual Subset (scope amended 30 Dec 2026; ODR-10/ODR-11 recorded 31 Dec 2026; specification accepted and full implementation authorised by Owner 31 Dec 2026) | M2 | Specification accepted — full implementation authorised; Phase 3 not authorised |
 | 3 | 3D Solar Farm Scalable Generation, Configuration and Benchmarking (remaining Phase 3 work; ODR-10 prototype subset in Phase 2) | M3 | Proposed |
 | 4 | Configuration Summary and Demo Placeholder Results | — | Proposed |
-| 5 | Scenario Management and Accelerated Visual Timeline | M4 | Proposed |
+| 5 | Project Save/Load (Scope Revision 2; supersedes earlier Scenario Management and Accelerated Visual Timeline proposal) | M4 | CLOSED — OWNER APPROVED WITH EXPLICIT DEFERRED ITEMS (3 January 2027) |
 | 6 | Optional Roblox-to-Calculator Integration (Handoff and Future API) | M5 | Proposed |
 | 7 | Excel Data Exchange | M6 | Proposed |
 | 8 | Testing, Optimisation and Release | M7 | Proposed |

@@ -210,6 +210,46 @@ function ConfigServiceSelfCheck.run(): boolean
 	assert(afterResetResponse.revision == beforeRevision + 1, "get after reset must not increment revision")
 	assertConfigEquals(afterResetResponse.config :: any, defaults, "after reset defaults")
 
+	-- Reset the test rate-limit window before the atomic-apply block so its extra Get requests stay within limits.
+	task.wait(ConfigService.OperationalLimits.WindowSeconds + 0.05)
+
+	-- Server-only atomic applyValidatedConfig validates the full seven-field snapshot and updates revision once.
+	local applyCandidate = copyDefaults()
+	applyCandidate.panel_count = 600000
+	applyCandidate.array_spacing_m = 12.5
+	applyCandidate.farm_layout = "land_fitted"
+	local beforeApply = getResponse(playerA, "before atomic apply")
+	local applyResult = ConfigService.applyValidatedConfig(playerA, applyCandidate)
+	assert(applyResult.success == true, "applyValidatedConfig should succeed")
+	assert(applyResult.code == ConfigRemote.ResultCodes.Ok, "applyValidatedConfig code")
+	assert(applyResult.config ~= nil, "applyValidatedConfig snapshot missing")
+	assertConfigEquals(applyResult.config :: any, applyCandidate, "applyValidatedConfig snapshot")
+	assert(applyResult.revision == (beforeApply.revision :: number) + 1, "applyValidatedConfig revision")
+	local afterApply = getResponse(playerA, "after atomic apply")
+	assert(afterApply.revision == applyResult.revision, "get after apply must not increment revision")
+	assertConfigEquals(afterApply.config :: any, applyCandidate, "after apply state")
+
+	local applyRevisionBefore = afterApply.revision
+	local incompleteApply = copyDefaults()
+	incompleteApply.panel_tilt_deg = nil
+	local incompleteResult = ConfigService.applyValidatedConfig(playerA, incompleteApply)
+	assert(incompleteResult.success == false, "incomplete snapshot must be rejected")
+	assert(incompleteResult.code == ConfigRemote.ResultCodes.ValidationFailed, "incomplete snapshot code")
+	assert(incompleteResult.revision == applyRevisionBefore, "incomplete snapshot must not increment revision")
+	assertConfigEquals(getConfig(playerA, "after incomplete apply"), applyCandidate, "incomplete apply state retention")
+
+	local extraApply = copyDefaults()
+	extraApply.extra_field = "not allowed"
+	local extraResult = ConfigService.applyValidatedConfig(playerA, extraApply)
+	assert(extraResult.success == false, "unknown field snapshot must be rejected")
+	assert(extraResult.revision == applyRevisionBefore, "unknown field apply must not increment revision")
+	assertConfigEquals(getConfig(playerA, "after extra field apply"), applyCandidate, "extra field apply state retention")
+
+	local invalidPlayer = { UserId = "invalid" }
+	local invalidPlayerResult = ConfigService.applyValidatedConfig(invalidPlayer :: any, copyDefaults())
+	assert(invalidPlayerResult.success == false, "invalid player apply must be rejected")
+	assert(invalidPlayerResult.code == ConfigRemote.ResultCodes.InvalidPlayer, "invalid player apply code")
+
 	-- 11. Player removal cleans up session state.
 	ConfigService.removePlayer(removalPlayer)
 	local removalUpdate = updateField(removalPlayer, "panel_count", 500001)
