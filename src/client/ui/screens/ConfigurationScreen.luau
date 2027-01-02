@@ -100,7 +100,26 @@ function ConfigurationScreen.create(parent: Instance): any
 		{ textSize = 15 }
 	)
 
-	local grid = Components.createPanel(screen, "ConfigurationFields", UDim2.fromOffset(0, 84), UDim2.new(1, 0, 1, -84), Theme.Surface)
+	local fieldCardHeight = 86
+	local fieldRowSpacing = 94
+	local fieldTopPadding = 14
+	local fieldBottomPadding = 14
+	local fieldRowCount = math.ceil(#PhysicalConfig.FieldOrder / 2)
+	local fieldsCanvasHeight = fieldTopPadding + (fieldRowCount - 1) * fieldRowSpacing + fieldCardHeight + fieldBottomPadding
+
+	local grid = Instance.new("ScrollingFrame")
+	grid.Name = "ConfigurationFields"
+	grid.Position = UDim2.fromOffset(0, 84)
+	grid.Size = UDim2.new(1, 0, 1, -84)
+	grid.BackgroundColor3 = Theme.Surface
+	grid.BackgroundTransparency = 0
+	grid.BorderSizePixel = 0
+	grid.ClipsDescendants = true
+	grid.ScrollingDirection = Enum.ScrollingDirection.Y
+	grid.AutomaticCanvasSize = Enum.AutomaticSize.None
+	grid.CanvasSize = UDim2.new(1, 0, 0, fieldsCanvasHeight)
+	grid.ScrollBarThickness = 8
+	grid.Parent = screen
 	Components.addCorner(grid, 12)
 	Components.addBorder(grid)
 
@@ -148,8 +167,8 @@ function ConfigurationScreen.create(parent: Instance): any
 		local card = Components.createPanel(
 			grid,
 			"Field_" .. fieldId,
-			UDim2.new(column * 0.5, 12, 0, 14 + row * 94),
-			UDim2.new(0.5, -24, 0, 86),
+			UDim2.new(column * 0.5, 12, 0, fieldTopPadding + row * fieldRowSpacing),
+			UDim2.new(0.5, -24, 0, fieldCardHeight),
 			Theme.SurfaceMuted
 		)
 		Components.addCorner(card, 10)

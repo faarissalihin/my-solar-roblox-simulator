@@ -32,6 +32,26 @@ function ConfigurationScreenSelfCheck.run(): boolean
 		assert(view._fieldViews[fieldId] ~= nil, "missing UI field: " .. fieldId)
 	end
 
+	-- Fields must be inside a vertical ScrollingFrame with enough canvas height for all cards.
+	local fieldsScroll = view.frame:FindFirstChild("ConfigurationFields")
+	assert(fieldsScroll ~= nil and fieldsScroll:IsA("ScrollingFrame"), "ConfigurationFields must be a ScrollingFrame")
+	assert(fieldsScroll.ScrollingDirection == Enum.ScrollingDirection.Y, "ConfigurationFields must scroll vertically")
+	assert(fieldsScroll.AutomaticCanvasSize == Enum.AutomaticSize.None, "ConfigurationFields must use explicit vertical CanvasSize")
+	local maxCardBottom = 0
+	for _, fieldId in ipairs(PhysicalConfig.FieldOrder) do
+		local card = fieldsScroll:FindFirstChild("Field_" .. fieldId)
+		assert(card ~= nil, "missing field card in scrolling container: " .. fieldId)
+		local cardBottom = card.Position.Y.Offset + card.Size.Y.Offset
+		if cardBottom > maxCardBottom then
+			maxCardBottom = cardBottom
+		end
+	end
+	assert(fieldsScroll.CanvasSize.Y.Offset >= maxCardBottom, "ScrollingFrame canvas must include all field cards")
+	local expectedRowCount = math.ceil(#PhysicalConfig.FieldOrder / 2)
+	local expectedCanvasHeight = 14 + (expectedRowCount - 1) * 94 + 86 + 14
+	assert(fieldsScroll.CanvasSize.Y.Offset == expectedCanvasHeight, "ScrollingFrame canvas height mismatch")
+	assert(fieldsScroll.Size.Y.Scale == 1, "ScrollingFrame must fill the remaining screen height")
+
 	-- Three closed-list layout buttons only.
 	local layoutView = view._fieldViews.farm_layout
 	assert(layoutView ~= nil and layoutView.layoutButtons ~= nil, "missing farm_layout UI")
